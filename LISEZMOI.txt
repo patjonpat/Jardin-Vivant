@@ -1,0 +1,41 @@
+LE JARDIN VIVANT : LES GRAPHISMES
+Exporté le 9 décembre 2026, depuis la maquette des biomes v28 et le jeu 1.23.
+
+Tous les dessins du jeu sont peints en code (canvas), il n'existe donc pas de fichier
+d'origine pour chaque plante : chaque image a été produite en faisant dessiner le jeu
+lui-même, en grand (une case = 240 pixels), sur fond transparent.
+
+fleurotheque/
+  Une image par plante, jour et nuit, fond transparent, rangées par monde
+  comme dans la fleurothèque de la maquette (01 prairie ... 10 ancien jardin).
+  Les plantes « ancien-jardin » d'un monde sont celles de l'ancien jardin qui iraient là.
+  11-plantes-qui-assemblent : les silhouettes des plantes qui assemblent (une par recette).
+
+ressources/
+  Les pastilles des matières (256 × 256, fond transparent).
+
+environnements/
+  Captures d'écran de chaque scène de la maquette (1600 × 1000), jour et nuit, par biome :
+  Ténèbres, Marais, chaud, froid, grottes de glace, terres blessées.
+  00-fleurotheque-en-situation : les rangées de la fleurothèque, posées sur leur sol.
+  05-grottes-de-glace/palais-variantes : les palais A à L (E retenu ; J, K, L montés avec vos planches).
+  05-grottes-de-glace/palais-E-rendus : le palais E en vitrail, pixels, gravure, papier découpé.
+  06-terres-blessees/usine-rendus : l'usine dans ses cinq rendus (16 bits métal retenu).
+  07-carte-du-monde : la carte des biomes et ses champs (altitude, température, humidité,
+  relief, vie du sol), monde n° 7.
+
+jeu-actuel/
+  Le jeu tel qu'il s'ouvre et la vitrine graphique, jour et nuit.
+
+assets-palais/
+  Vos deux planches « Icy Cave » et la photo de référence, plus les 58 pièces
+  découpées dedans pour les palais J, K, L.
+
+sources/
+  Le code du dessin : jeu/ (render.js, art.js, arbre-draw.js, vitrine.js, data.js),
+  jeu-decoupe-en-modules/ (la même chose dans le découpage de la PR 2 :
+  dessin/ et plantes/, une fiche par plante), maquettes-des-biomes/ (les 7 fichiers).
+
+pages-jouables/
+  Le jeu, la vitrine, les maquettes et les styles graphiques essayés, chacun en un
+  seul fichier HTML : un double-clic suffit pour l'ouvrir.
