@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Jardin vivant, huit plantes qui vivent</title>
+<meta name="claude:search" content="Maquette animée d'un jeu de jardin relaxant : huit plantes peintes (fumerolle, givrine, solarine, coussinet de neige, rongelichen, spongieuse, tourbière, perlière) poussent de la graine à l'adulte en cinq stades, se balancent au vent, respirent et réagissent au jour et à la nuit. On fait tourner les heures, on suit une plante à la loupe, on la replante, on vérifie la lisibilité à la taille du jeu.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE : un carnet de jardinier, calme ; la scène vivante parle d'abord
+   IDEA : la table d'étude, avec le coin de jardin vivant, la loupe et les planches
+   PICTURE : un jardin peint à huit milieux (neige, roche, marais, creux sombre) où chaque plante vit
+   COLOUR and TYPE : mousse profonde et papier chaud, un turquoise d'accent ; Alegreya, italique pour les titres
+   LAYOUT : scène + panneau, loupe + taille du jeu, fiches, planches d'origine */
+:root{color-scheme:dark;--bg:#1b2117;--band:#232b1e;--ink:#efe6cf;--mute:#b9ae92;--line:#3d4934;--acc:#7fd8cc;--paper:#ece2c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+h1,h2{font-style:italic;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:10px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+header p{color:var(--mute);margin:6px 0 0;max-width:78ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.fig{position:relative;aspect-ratio:12/7;border-radius:6px;overflow:hidden;background:#11150e;box-shadow:0 10px 30px #0007}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.lab{position:absolute;left:10px;top:8px;background:rgba(24,28,20,.72);font-size:13.5px;padding:2px 10px;border-radius:99px;pointer-events:none}
+#clock{left:auto;right:10px}
+aside{background:var(--band);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+aside h3{font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 6px}aside h3:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2d3726;border:1px solid var(--line);border-radius:99px;padding:6px 13px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#10221f;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+label.ck{display:inline-flex;align-items:center;gap:6px;margin-right:12px;min-height:34px;cursor:pointer}
+label.ck input{width:18px;height:18px;accent-color:var(--acc)}
+#fiche{background:#1b2117;border-radius:8px;padding:8px 10px;font-size:14.5px;margin:8px 0 0;color:var(--paper)}
+#fiche b{color:var(--acc);font-style:italic;font-size:17px}
+.note{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+#loupe{width:100%;aspect-ratio:1/1;display:block;border-radius:6px;background:#141a11}
+#strip{max-width:100%;height:auto;display:block;border-radius:6px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.q article{background:var(--band);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.q h3{font-size:19px;font-style:italic;margin:0 0 6px;color:var(--acc)}
+.q p{margin:0 0 6px;font-size:15.5px}.q p.w{color:#f0b98a;font-size:14.5px}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.refs figure{margin:0}.refs img{width:100%;height:auto;display:block;border-radius:6px}
+.refs figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.limits{max-width:84ch}.limits li{margin:5px 0}
+@media(max-width:980px){.stage,.duo{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fig{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Huit plantes qui poussent, respirent et vivent</h1>
+<p>Tes quatre lots branchés tels quels : les images de chaque stade ne sont ni repeintes ni retouchées. Tout le reste est décidé par le moteur, comme demandé dans tes notes : la croissance de la graine à l'adulte, le balancement, la respiration, la vapeur, le givre, la neige, l'eau et les lueurs, qui changent avec l'heure. Maquette indépendante, le jeu n'est pas touché.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap stage">
+  <div class="fig"><canvas id="scene" aria-label="Un coin de jardin peint avec huit plantes dans leurs milieux, qui poussent et réagissent à l'heure"></canvas><span class="lab">Touchez une plante pour la suivre</span><span class="lab" id="clock"></span></div>
+  <aside>
+    <h3>L'heure</h3>
+    <input type="range" id="heure" min="0" max="24" step="0.05" value="10" aria-label="Heure de la journée">
+    <div class="row"><button id="cycle" aria-pressed="true">Le jour passe</button><button data-h="7">Aube</button><button data-h="13">Midi</button><button data-h="19.2">Crépuscule</button><button data-h="0.5">Nuit</button></div>
+    <h3>La croissance</h3>
+    <div class="row"><button id="replante">Tout replanter</button><button id="mur">Tout adulte</button><button id="pause" aria-pressed="false">Pause</button></div>
+    <label for="vit" class="note" style="display:block">Vitesse de pousse</label>
+    <input type="range" id="vit" min="0.25" max="4" step="0.25" value="1">
+    <h3>Le monde</h3>
+    <label class="ck"><input type="checkbox" id="vent" checked> Vent</label>
+    <label class="ck"><input type="checkbox" id="lant"> Lanterne au doigt</label>
+    <div id="fiche"></div>
+    <div class="row" id="stades" style="margin-top:8px"></div>
+  </aside>
+</div></section>
+
+<section class="band" style="background:var(--band)"><div class="wrap duo">
+  <div><h2>La loupe</h2><canvas id="loupe" width="512" height="512" aria-label="La plante suivie, en grand"></canvas><p class="note">La plante suivie, à la taille de ses images (256 px), avec la même vie que dans la scène.</p></div>
+  <div><h2>À la taille du jeu</h2><canvas id="strip" aria-label="Les huit espèces à leurs cinq stades, à la taille du jeu"></canvas><p class="note">Cadre de 256 px ramené à 1,6 case de 36 px, comme pour la Mycène. Les cinq stades de chaque espèce, de gauche à droite, à l'heure de la scène.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Ce que fait chaque plante</h2>
+<div class="q" id="cards"></div>
+</div></section>
+
+<section class="band" style="background:var(--band)"><div class="wrap limits">
+<h2>Ce que j'ai vérifié dans les lots</h2>
+<ul>
+<li>Les 40 images respectent ta convention : PNG 256 px transparents, pied à (128, 240), adulte à environ 154 px de haut. Elles s'utilisent sans retouche.</li>
+<li>Seule la Fumerolle garde une échelle fixe et pousse en ajoutant des trompettes. Les sept autres grossissent d'un stade à l'autre (le stade 1 fait un tiers de l'adulte) : c'est cohérent, mais à 36 px les stades 1 se lisent mal.</li>
+<li>Coupures au bord du cadre : Fumerolle stades 3 et 4 (trompette de droite tranchée net), Rongelichen stade 5 (touche les deux bords, 0 et 256 px), Solarine stade 5 presque. Une marge de 10 px serait plus sûre.</li>
+<li>Givrine stade 5 : un disque gris-bleu opaque reste derrière les fleurs, un reste de détourage. Visible de nuit sur fond sombre.</li>
+<li>Pas de calques pour l'instant, sauf l'essai de la Fumerolle (base et trompettes). Le moteur anime donc l'image entière en la courbant par tranches, avec un pied fixe ; des calques feuillage / fleur / lueur permettraient des réactions plus fines (fleurs qui se ferment, perles qui s'éteignent seules).</li>
+</ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Les planches d'origine</h2>
+<div class="refs" id="refs"></div>
+</div></section>
+
+<script>
+const ASSETS=/*ASSETS*/null;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SP=ASSETS.sprites;
+// ---- fiches des espèces : le dessin ne décide rien, la fiche décrit la vie ----
+const ESP={
+ fumerolle:{nom:'Fumerolle',milieu:'roche chaude',desc:"Trompettes jaunes sur un lit de roche et de lichen ; elles soufflent de la vapeur, surtout à la fraîche.",vie:"Les trompettes se balancent sur un pied de roche immobile et soufflent de la vapeur par leurs bouches, plus fort à l'aube et la nuit.",souple:.45,rigide:.32,resp:.006,
+   bouches:[[[142,146]],[[134,153],[173,182]],[[127,124],[184,148],[110,169]],[[152,118],[94,148],[199,150],[168,178]],[[137,99],[81,134],[195,139],[152,164]]]},
+ givrine:{nom:'Givrine',milieu:'neige',desc:"Étoile de glace à six pétales sur une tige translucide, feuillage cristallin.",vie:"Le givre la gagne à la tombée du jour et scintille la nuit ; il fond au soleil du matin. Le cœur des fleurs garde une lueur pâle.",souple:.7,rigide:.12,resp:.008,coeurs:[[],[],[],[],[[165,124],[91,149]]]},
+ solarine:{nom:'Solarine',milieu:'neige',desc:"Rosette en éventail de lames-miroirs bleu-vert et ivoire, qui suit le soleil et concentre la lumière.",vie:"Elle se penche vers le soleil, de l'est le matin à l'ouest le soir, et des reflets courent sur ses lames. La nuit, l'éventail se resserre et se redresse.",souple:.35,rigide:.08,resp:.006},
+ coussin:{cle:'coussinet-de-neige',nom:'Coussinet de neige',milieu:'neige',desc:"Dôme serré de petites rosettes vertes, coiffé de neige ; il conserve la chaleur et la prête à une voisine.",vie:"Il respire lentement sous sa neige. La nuit, il rougeoit doucement et envoie des braises de chaleur vers la Givrine voisine.",souple:0,rigide:0,resp:.016},
+ rongelichen:{nom:'Rongelichen',milieu:'roche nue',desc:"Lichen gris-vert en cercles superposés, ponctué de disques orangés ; il colonise lentement la roche nue.",vie:"Presque immobile : un souffle très lent, des disques orangés qui accrochent la lumière, et des taches de lichen qui gagnent la roche autour de lui à mesure qu'il vieillit.",souple:0,rigide:0,resp:.005},
+ spongieuse:{nom:'Spongieuse',milieu:'marais',desc:"Mousse alvéolée jaune-vert qui absorbe l'eau du marais et forme une île tant qu'elle vit.",vie:"Elle boit : des gouttes tombent, elle gonfle puis se détend, et l'eau du marais ride autour de l'île qu'elle forme.",souple:0,rigide:0,resp:.012},
+ tourbiere:{nom:'Tourbière',milieu:'marais',desc:"Plante de marais à rosette cuivrée et pousses dressées, sur une butte de tourbe riche.",vie:"Ses pousses dressées ploient au vent sur une rosette plus ferme ; au crépuscule, elles lâchent des spores dorées.",souple:.75,rigide:.3,resp:.006},
+ perliere:{nom:'Perlière',milieu:'creux sombre',desc:"Champignon en coupes bleu-violet contenant une perle d'ombre ; il vit dans l'obscurité et se tait lorsqu'il est éclairé.",vie:"La nuit, ses perles s'allument et chantent en pulsations lentes. Au jour, ou sous la lanterne, elles se taisent.",souple:.3,rigide:.2,resp:.01,perles:[[],[],[[150,155]],[[86,172],[121,137],[171,164]],[[104,108],[77,164],[174,144]]]}
+};
+const ORDRE=['coussin','givrine','solarine','rongelichen','fumerolle','tourbiere','spongieuse','perliere'];
+for(const k of ORDRE){const e=ESP[k];e.k=k;e.img=SP[e.cle||k].map(src=>{const i=new Image();i.src=src;return i})}
+// ---- scène : 1200 x 700, deux rangs ----
+const W=1200,H=700,cv=$('scene'),cx=cv.getContext('2d');
+const PL=[ // x, y (pied), échelle
+ ['coussin',135,392,.76],['givrine',335,384,.78],['solarine',545,396,.78],['rongelichen',880,388,.78],
+ ['fumerolle',150,622,.98],['tourbiere',430,604,.92],['spongieuse',690,628,.98],['perliere',1010,612,.98]];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const plants=PL.map(([k,x,y,s],i)=>({e:ESP[k],x,y,s,i,stade:5,prev:5,fade:1,age:0,t0:0,ph:i*1.7,swell:0,taches:[]}));
+let selected=plants[1];
+// ---- fond peint une fois ----
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+function daub(g,x,y,rx,ry,col,a){g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,(rnd()-.5)*.5,0,7);g.fill()}
+function patch(g,x,y,rx,ry,cols,n){for(let i=0;i<n;i++){const a=rnd()*6.28,r=Math.sqrt(rnd());daub(g,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,6+rnd()*22,3+rnd()*8,cols[i%cols.length],.18+rnd()*.25)}}
+function paintBg(){
+ const g=bg.getContext('2d');
+ // collines lointaines
+ g.globalAlpha=1;
+ for(const [y,c] of [[210,'#55663f'],[236,'#4a5b37'],[262,'#3f5030']]){g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=30)g.lineTo(x,y+Math.sin(x/140+y)*14+Math.sin(x/53)*6);g.lineTo(W,H);g.fill()}
+ // prairie
+ g.fillStyle='#4b5c34';g.fillRect(0,300,W,H);
+ patch(g,600,500,640,220,['#5b6d3c','#3f4f2c','#6b7a45','#53633a'],1400);
+ // neige (arrière gauche)
+ patch(g,330,392,300,60,['#e9eef0','#cfd9df','#f6f7f4','#b9c6cf'],700);
+ // roche nue (arrière droite)
+ patch(g,880,392,190,44,['#7b7568','#5f5a50','#8e8778','#6b6556'],420);
+ // roche chaude (avant gauche)
+ patch(g,150,628,170,48,['#6d5f4c','#7d6a4a','#5a4e3e','#8a7a54'],420);
+ // marais : tourbe et eau
+ patch(g,430,612,150,40,['#3a2c1e','#4a3826','#2e2418'],360);
+ g.globalAlpha=1;
+ const wg=g.createRadialGradient(690,632,20,690,632,190);wg.addColorStop(0,'#3f6a6e');wg.addColorStop(.7,'#2d4e52');wg.addColorStop(1,'rgba(45,78,82,0)');
+ g.fillStyle=wg;g.beginPath();g.ellipse(690,632,200,58,0,0,7);g.fill();
+ patch(g,690,632,180,48,['#5d8a8a','#3b6466','#7aa5a2'],180);
+ // creux sombre (avant droite)
+ const dg=g.createRadialGradient(1010,620,10,1010,620,200);dg.addColorStop(0,'#141a1c');dg.addColorStop(.6,'#1d2620');dg.addColorStop(1,'rgba(29,38,32,0)');
+ g.globalAlpha=1;g.fillStyle=dg;g.beginPath();g.ellipse(1010,620,220,80,0,0,7);g.fill();
+ patch(g,1010,624,170,46,['#2a3426','#1e2820','#34402c'],300);
+ // herbes
+ g.globalAlpha=.55;g.lineWidth=2;
+ for(let i=0;i<900;i++){const x=rnd()*W,y=300+rnd()*400;if(y>360&&y<420&&x>40&&x<640)continue;g.strokeStyle=['#6d8046','#384a26','#81924f'][i%3];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+3,y-8,x+(rnd()-.5)*8,y-10-rnd()*10);g.stroke()}
+ g.globalAlpha=1;
+}
+// ---- lumière du jour ----
+let heure=10;
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function ciel(h){ // lumière 0..1, chaleur du soir 0..1
+ const L=sm(5.5,8,h)*(1-sm(18,20.5,h));
+ const warm=Math.max(0,1-Math.abs(h-19.2)/1.6)+Math.max(0,1-Math.abs(h-6.8)/1.3)*.7;
+ return {L,warm:Math.min(1,warm)}
+}
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+// ---- dessin d'une plante, courbée par tranches, pied fixe ----
+const off=document.createElement('canvas');off.width=320;off.height=256;const oc=off.getContext('2d');
+const tops={};
+function topOf(img){if(tops[img.src.length+img.src.slice(-40)]!=null)return tops[img.src.length+img.src.slice(-40)];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,256,256).data;let t=0;for(let y=0;y<256;y++){let any=0;for(let x=0;x<256;x++)if(d[(y*256+x)*4+3]>8){any=1;break}if(any){t=y;break}}return tops[img.src.length+img.src.slice(-40)]=t}
+function bent(img,bend,rigid,alpha,sx){
+ oc.globalAlpha=alpha;const t=Math.max(0,topOf(img)-2);
+ for(let y=t;y<244;y+=3){const h=(240-y)/154,f=Math.max(0,(h-rigid)/(1-rigid)),dx=bend*Math.pow(f,1.6)*154;
+  oc.drawImage(img,0,y,256,3,32+128-128*sx+dx,y,256*sx,3.6)}
+ oc.globalAlpha=1;
+}
+function sheen(col,a){oc.globalCompositeOperation='source-atop';oc.globalAlpha=a;oc.fillStyle=col;oc.fillRect(0,0,320,256);oc.globalAlpha=1;oc.globalCompositeOperation='source-over'}
+function band(pos,a){oc.globalCompositeOperation='source-atop';const g=oc.createLinearGradient(pos-60,0,pos+60,256);g.addColorStop(0,'rgba(255,250,230,0)');g.addColorStop(.5,`rgba(255,250,230,${a})`);g.addColorStop(1,'rgba(255,250,230,0)');oc.fillStyle=g;oc.fillRect(0,0,320,256);oc.globalCompositeOperation='source-over'}
+const DUREE=[0,9,10,11,12,0]; // secondes par stade à vitesse 1
+let T=0,vit=1,pause=false,vent=true;
+function compose(p,t,sky){ // dessine p dans off ; renvoie infos de pose
+ const e=p.e;oc.clearRect(0,0,320,256);
+ const wind=vent?(Math.sin(t*1.1+p.ph)*.6+Math.sin(t*.43+p.ph*2)*.4+Math.sin(t*2.7+p.x*.01)*.15):Math.sin(t*.7+p.ph)*.25;
+ let bend=e.souple*.075*wind, sx=1;
+ if(e.k==='solarine'){const lean=sky.L>.05?Math.max(-1,Math.min(1,(heure-13)/5.5)):0;bend+=lean*.11*sky.L;sx=1-.1*(1-sky.L)}
+ if(p.stade===0)return {bend,sx};
+ const k=p.fade;
+ if(k<1&&p.prev>0)bent(e.img[p.prev-1],bend,e.rigide,1-sm(0,.62,k),sx);
+ bent(e.img[p.stade-1],bend,e.rigide,k<1?sm(.0,.62,k):1,sx);
+ // réactions peintes par le moteur, jamais dans les images
+ if(e.k==='givrine'){const g=1-sky.L;if(g>.02)sheen('#cfe6ff',.32*g)}
+ if(e.k==='solarine'&&sky.L>.1){band(((t*45+p.ph*80)%520)-100,.28*sky.L)}
+ if(e.k==='rongelichen'&&sky.L>.1){band(((t*14)%600)-140,.14*sky.L)}
+ if(e.k==='tourbiere'&&sky.warm>.2)sheen('#ffb070',.12*sky.warm);
+ return {bend,sx};
+}
+// ---- particules ----
+const parts=[];
+function emit(o){parts.push(Object.assign({age:0,life:3,vx:0,vy:-10,r:4,a:1},o))}
+function plantPos(p,ix,iy,pose){ // point de l'image -> écran
+ const h=(240-iy)/154,f=Math.max(0,(h-p.e.rigide)/(1-p.e.rigide));
+ return [p.x+(((ix-128)*pose.sx)+pose.bend*Math.pow(f,1.6)*154)*p.s, p.y+(iy-240)*p.s]}
+// ---- croissance ----
+function setStade(p,s){if(s===p.stade)return;p.prev=p.stade;p.stade=s;p.fade=0;p.t0=T}
+function replant(p,delay){p.prev=0;p.stade=0;p.fade=1;p.t0=T+delay;p.taches=[]}
+function grow(p,dt){
+ if(p.fade<1)p.fade=Math.min(1,p.fade+dt/1.0);
+ if(pause)return;
+ if(p.stade<5&&T-p.t0>(p.stade===0?2.5:DUREE[p.stade])/vit){setStade(p,p.stade+1);if(p.stade===1)for(let i=0;i<10;i++)emit({x:p.x+(rnd()-.5)*20*p.s,y:p.y-4,vx:(rnd()-.5)*30,vy:-20-rnd()*25,life:.9,r:2,col:'#6b5236',kind:'motte'})}
+ if(p.e.k==='rongelichen'&&p.stade>=3&&!pause&&p.taches.length<60&&rnd()<dt*(p.stade-2)*.8){const a=rnd()*6.28,r=60+rnd()*70;p.taches.push([Math.cos(a)*r*1.3,Math.sin(a)*r*.3,2+rnd()*4,rnd()<.15])}
+}
+// ---- lanterne ----
+let mouse=null;const lantOn=()=>$('lant').checked;
+// ---- boucle ----
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if($('cycle').getAttribute('aria-pressed')==='true'){heure=(heure+dt*24/120)%24;$('heure').value=heure}
+ const sky=ciel(heure);
+ // ciel
+ const day=[[150,190,205],[232,226,200]],dusk=[[110,98,140],[240,170,120]],night=[[12,18,36],[30,40,66]];
+ let top=mix(night[0],day[0],sky.L),bot=mix(night[1],day[1],sky.L);top=mix(top,dusk[0],sky.warm*.6);bot=mix(bot,dusk[1],sky.warm*.7);
+ const sg=cx.createLinearGradient(0,0,0,300);sg.addColorStop(0,`rgb(${top})`);sg.addColorStop(1,`rgb(${bot})`);cx.fillStyle=sg;cx.fillRect(0,0,W,300);
+ // astre
+ if(sky.L>.02){const a=(heure-6)/12*Math.PI,sx=600-Math.cos(a)*520,sy=250-Math.sin(a)*200;const g=cx.createRadialGradient(sx,sy,4,sx,sy,90);g.addColorStop(0,'rgba(255,246,214,.95)');g.addColorStop(.15,'rgba(255,236,190,.6)');g.addColorStop(1,'rgba(255,236,190,0)');cx.fillStyle=g;cx.fillRect(sx-90,sy-90,180,180)}
+ 
+ cx.drawImage(bg,0,300,W,400,0,300,W,400);cx.drawImage(bg,0,200,W,100,0,200,W,100);
+ // eau de la spongieuse : rides
+ const sp=plants[6];cx.strokeStyle='rgba(200,230,225,.35)';cx.lineWidth=1.5;
+ for(let i=0;i<3;i++){const k=((T*.35+i/3)%1);cx.globalAlpha=.5*(1-k);cx.beginPath();cx.ellipse(sp.x,sp.y-4,(70+k*120)*sp.s*(sp.stade?1:.4),(14+k*26)*sp.s,0,0,7);cx.stroke()}cx.globalAlpha=1;
+ // taches de rongelichen
+ const rl=plants[3];for(const [dx,dy,r,o] of rl.taches){cx.fillStyle=o?'#d88a2e':'#9aa883';cx.globalAlpha=.8;cx.beginPath();cx.ellipse(rl.x+dx*rl.s,rl.y-6+dy*rl.s,r,r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
+ // plantes, de l'arrière vers l'avant
+ const poses=[];
+ for(const p of plants){
+  grow(p,dt);
+  // ombre portée douce
+  cx.fillStyle='rgba(20,24,14,.28)';cx.beginPath();cx.ellipse(p.x+8*p.s,p.y-2,(p.stade?40+p.stade*14:14)*p.s,(p.stade?7+p.stade*2:4)*p.s,0,0,7);cx.fill();
+  const pose=compose(p,T,sky);poses.push(pose);
+  if(p.stade===0){const k=Math.max(0,T-p.t0)/(2.5/vit);cx.fillStyle='#5a4330';cx.beginPath();cx.ellipse(p.x,p.y-3,14*p.s,6*p.s,0,0,7);cx.fill();cx.fillStyle='#e7d9b0';cx.beginPath();cx.ellipse(p.x,p.y-6-k*3,3.5,2.5,0,0,7);cx.fill();continue}
+  // respiration et gonflement
+  const br=1+p.e.resp*Math.sin(T*(Math.PI*2/4.8)+p.ph)+p.swell*.035; p.swell*=Math.pow(.25,dt);
+  const rise=p.fade<1?.97+.03*sm(0,1,p.fade):1;
+  const s=p.s*rise;
+  cx.drawImage(off,0,0,320,256,p.x-160*s*(2-br),p.y-240*s*br,320*s*(2-br),256*s*br);
+  if(p===selected){cx.strokeStyle='rgba(127,216,204,.7)';cx.lineWidth=2;cx.beginPath();cx.ellipse(p.x,p.y+2,70*p.s,12*p.s,0,0,7);cx.stroke()}
+ }
+ // nuit : on assombrit tout ce qui est peint
+ const nk=1-sky.L;
+ let tint=mix([255,255,255],[78,92,150],nk);tint=mix(tint,[255,196,150],sky.warm*.45*(1-nk*.5));
+ cx.globalCompositeOperation='multiply';cx.fillStyle=`rgb(${tint})`;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';
+ // ---- vie propre à chaque espèce (effets du moteur) ----
+ cx.globalCompositeOperation='lighter';
+ for(const [i,p] of plants.entries()){if(!p.stade)continue;const e=p.e,pose=poses[i];
+  if(e.k==='fumerolle'){const rate=.9+2.2*nk+1.4*Math.max(0,1-Math.abs(heure-7)/2);for(const [ix,iy] of e.bouches[p.stade-1])if(rnd()<dt*rate*.8){const [x,y]=plantPos(p,ix,iy,pose);emit({x:x+(rnd()-.5)*8,y,vx:(rnd()-.5)*6+(vent?8:0),vy:-16-rnd()*14,life:3+rnd()*1.5,r:5,grow:9,col:'235,228,210',kind:'vapeur',a:.32})}}
+  if(e.k==='givrine'&&nk>.15){if(rnd()<dt*14*nk){const ix=60+rnd()*140,iy=90+rnd()*140;const [x,y]=plantPos(p,ix,iy,pose);emit({x,y,vx:0,vy:0,life:.9,r:1.6,col:'220,240,255',kind:'eclat',a:1})}
+   for(const [ix,iy] of (e.coeurs[p.stade-1]||[])){const [x,y]=plantPos(p,ix,iy,pose);glow(x,y,22*p.s,'200,225,255',.35*nk)}}
+  if(e.k==='coussin'&&nk>.2){const pulse=.5+.5*Math.sin(T*1.3);glow(p.x,p.y-50*p.s*p.stade/5,(50+p.stade*12)*p.s,'255,150,80',.16*nk*(.6+.4*pulse));
+   if(rnd()<dt*1.2*nk*p.stade/5){const tg=plants[1];emit({x:p.x+(rnd()-.5)*30,y:p.y-60*p.s,tx:tg.x,ty:tg.y-50*tg.s,life:3.2,r:2.6,col:'255,170,90',kind:'braise',a:.9,x0:p.x,y0:p.y-60*p.s})}}
+  if(e.k==='perliere'){let voix=nk;if(lantOn()&&mouse){const d=Math.hypot(mouse[0]-p.x,mouse[1]-(p.y-80*p.s));voix*=sm(90,240,d)}
+   p.voix=(p.voix??0)+(voix-(p.voix??0))*Math.min(1,dt*1.5);
+   (e.perles[p.stade-1]||[]).forEach(([ix,iy],j)=>{const [x,y]=plantPos(p,ix,iy,pose);const pu=.6+.4*Math.sin(T*1.1+j*2.1);glow(x,y,46*p.s,'190,170,255',.55*p.voix*pu);glow(x,y,10*p.s,'245,240,255',.8*p.voix*pu)})}
+  if(e.k==='rongelichen'&&p.stade>=3&&rnd()<dt*.25){const [x,y]=plantPos(p,128+(rnd()-.5)*160,190,pose);emit({x,y,vx:(rnd()-.5)*6,vy:-6,life:2.5,r:1.4,col:'230,160,80',kind:'spore',a:.6})}
+  if(e.k==='tourbiere'&&p.stade>=3&&(sky.warm>.25||nk>.6)&&rnd()<dt*2.2){const [x,y]=plantPos(p,90+rnd()*80,90+rnd()*40+ (5-p.stade)*20,pose);emit({x,y,vx:(vent?10:0)+(rnd()-.5)*8,vy:-8-rnd()*6,life:3.5,r:1.6,col:'255,200,110',kind:'spore',a:.8})}
+  if(e.k==='spongieuse'&&rnd()<dt*.5){emit({x:p.x+(rnd()-.5)*60*p.s,y:p.y-330*p.s,vx:0,vy:60,life:2,r:2.2,col:'190,225,240',kind:'goutte',a:.8,cible:p})}
+ }
+ // lune et étoiles, par-dessus la nuit
+ if(sky.L<.6){const n=1-sky.L;glow(980,70,60,'200,215,255',.25*n);cx.fillStyle=`rgba(235,240,255,${.9*n})`;cx.beginPath();cx.arc(980,70,15,0,7);cx.fill();
+  for(let i=0;i<60;i++){const x=(i*397)%W,y=(i*131)%230;cx.fillStyle=`rgba(255,255,255,${(.25+.6*Math.abs(Math.sin(T*.8+i)))*n})`;cx.fillRect(x,y,2,2)}}
+ // lanterne
+ if(lantOn()&&mouse)glow(mouse[0],mouse[1],180,'255,214,150',.35);
+ // particules
+ for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.age+=dt;if(q.age>q.life){parts.splice(i,1);continue}const k=q.age/q.life;
+  if(q.kind==='braise'){const u=sm(0,1,k);q.x=q.x0+(q.tx-q.x0)*u;q.y=q.y0+(q.ty-q.y0)*u-Math.sin(u*Math.PI)*60}
+  else{q.x+=q.vx*dt;q.y+=q.vy*dt}
+  if(q.kind==='goutte'&&q.cible&&q.y>q.cible.y-70*q.cible.s*q.cible.stade/5){q.cible.swell=1;parts.splice(i,1);continue}
+  if(q.kind==='motte'){q.vy+=80*dt}
+  const r=q.r+(q.grow||0)*k,a=q.a*(q.kind==='vapeur'?Math.sin(k*Math.PI):1-k);
+  if(q.kind==='vapeur'){cx.globalCompositeOperation='source-over';const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,r*2);g.addColorStop(0,`rgba(${q.col},${a*(.4+.6*sky.L+.3)})`);g.addColorStop(1,`rgba(${q.col},0)`);cx.fillStyle=g;cx.fillRect(q.x-r*2,q.y-r*2,r*4,r*4);cx.globalCompositeOperation='lighter'}
+  else if(q.kind==='motte'){cx.globalCompositeOperation='source-over';cx.fillStyle=q.col;cx.globalAlpha=1-k;cx.fillRect(q.x,q.y,3,3);cx.globalAlpha=1;cx.globalCompositeOperation='lighter'}
+  else glow(q.x,q.y,r*2.2,q.col,a)}
+ cx.globalCompositeOperation='source-over';
+ // neige légère sur le milieu froid
+ if(rnd()<dt*9)snow.push([40+rnd()*620,240,(rnd()-.5)*10,14+rnd()*10]);
+ cx.fillStyle='rgba(245,248,255,.85)';
+ for(let i=snow.length-1;i>=0;i--){const f=snow[i];f[0]+=(f[2]+(vent?Math.sin(T+f[1]*.05)*8:0))*dt;f[1]+=f[3]*dt;
+  const c=plants[0];const melt=nk>.2&&Math.hypot(f[0]-c.x,f[1]-(c.y-50*c.s))<90*c.s;
+  if(f[1]>390||melt){snow.splice(i,1);continue}cx.fillRect(f[0],f[1],2.2,2.2)}
+ // horloge
+ const hh=Math.floor(heure),mm=Math.floor((heure-hh)*60);$('clock').textContent=`${hh} h ${String(mm).padStart(2,'0')}`;
+ drawLoupe(sky);if((frameN++&7)===0)drawStrip(sky);
+ requestAnimationFrame(frame);
+}
+let frameN=0;const snow=[];
+function glow(x,y,r,col,a){if(a<=.003)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
+// ---- loupe : la plante suivie en grand, dessinée par le même moteur ----
+const lp=$('loupe'),lc=lp.getContext('2d');
+function drawLoupe(sky){
+ const p=selected;compose(p,T,sky);const nk=1-sky.L;
+ const g=lc.createLinearGradient(0,0,0,512);g.addColorStop(0,`rgb(${mix([20,28,40],[200,210,196],sky.L)})`);g.addColorStop(1,`rgb(${mix([16,22,18],[120,132,96],sky.L)})`);lc.fillStyle=g;lc.fillRect(0,0,512,512);
+ lc.fillStyle='rgba(30,26,18,.35)';lc.beginPath();lc.ellipse(256,482,150,18,0,0,7);lc.fill();
+ if(p.stade>0){const br=1+p.e.resp*Math.sin(T*(Math.PI*2/4.8)+p.ph)+p.swell*.035;lc.drawImage(off,0,0,320,256,256-320*(2-br),480-480*br,640*(2-br),512*br)}
+ lc.globalCompositeOperation='multiply';lc.fillStyle=`rgb(${mix([255,255,255],[90,104,160],nk)})`;lc.fillRect(0,0,512,512);lc.globalCompositeOperation='source-over';
+ lc.fillStyle='rgba(239,230,207,.9)';lc.font='italic 600 22px Alegreya,Georgia,serif';lc.fillText(p.e.nom+(p.stade?` · stade ${p.stade}`:' · graine'),16,32);
+}
+// ---- bande à la taille du jeu ----
+const st=$('strip'),sc=st.getContext('2d');
+function drawStrip(sky){
+ const dpr=Math.min(2,devicePixelRatio||1),cell=58,rows=ORDRE.length,w=cell*5+120,h=rows*cell*.62+14;
+ if(st.width!==Math.round(w*dpr)){st.width=Math.round(w*dpr);st.height=Math.round(h*dpr);st.style.width=w+'px'}
+ sc.setTransform(dpr,0,0,dpr,0,0);const nk=1-sky.L;
+ sc.fillStyle=`rgb(${mix([26,32,24],[96,112,70],sky.L)})`;sc.fillRect(0,0,w,h);
+ ORDRE.forEach((k,r)=>{const e=ESP[k],y=8+r*cell*.62;for(let s=0;s<5;s++){sc.drawImage(e.img[s],120+s*cell,y-cell*.32,cell,cell)}});
+ sc.globalCompositeOperation='multiply';sc.fillStyle=`rgb(${mix([255,255,255],[90,104,160],nk)})`;sc.fillRect(0,0,w,h);sc.globalCompositeOperation='source-over';
+ ORDRE.forEach((k,r)=>{const y=8+r*cell*.62;sc.fillStyle='#efe6cf';sc.font='14px Alegreya,Georgia,serif';sc.fillText(ESP[k].nom,6,y+cell*.5)});
+}
+// ---- interface ----
+function pick(ev){const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointermove',ev=>{mouse=pick(ev)});cv.addEventListener('pointerleave',()=>{mouse=null});
+cv.addEventListener('pointerdown',ev=>{const [x,y]=pick(ev);mouse=[x,y];let best=null,bd=1e9;for(const p of plants){const d=Math.hypot(x-p.x,(y-(p.y-60*p.s))*1.4);if(d<bd){bd=d;best=p}}if(bd<170){selected=best;ui()}});
+function ui(){const p=selected,e=p.e;$('fiche').innerHTML=`<b>${e.nom}</b> <span class="note">· ${e.milieu}</span><br>${e.vie}`;
+ $('stades').innerHTML=['Graine',1,2,3,4,5].map((s,i)=>`<button data-s="${i}" aria-pressed="${p.stade===i}">${i?'Stade '+s:s}</button>`).join('');}
+$('stades').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const s=+b.dataset.s;if(s===0)replant(selected,0);else{setStade(selected,s);selected.t0=T}ui()});
+setInterval(()=>{for(const b of $('stades').children)b.setAttribute('aria-pressed',String(+b.dataset.s===selected.stade))},300);
+$('heure').addEventListener('input',ev=>{heure=+ev.target.value;$('cycle').setAttribute('aria-pressed','false')});
+$('cycle').addEventListener('click',ev=>{const b=ev.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))});
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{heure=+b.dataset.h;$('heure').value=heure;$('cycle').setAttribute('aria-pressed','false')}));
+$('replante').addEventListener('click',()=>{plants.forEach((p,i)=>replant(p,i*.35));ui()});
+$('mur').addEventListener('click',()=>{plants.forEach(p=>{setStade(p,5)});ui()});
+$('pause').addEventListener('click',ev=>{pause=!pause;ev.currentTarget.setAttribute('aria-pressed',String(pause))});
+$('vit').addEventListener('input',ev=>{vit=+ev.target.value});
+$('vent').addEventListener('change',ev=>{vent=ev.target.checked});
+$('cards').innerHTML=ORDRE.map(k=>{const e=ESP[k];return `<article><h3>${e.nom}</h3><p>${e.desc}</p><p class="note">${e.vie}</p></article>`}).join('');
+$('refs').innerHTML=ASSETS.refs.map(([t,src])=>`<figure><img src="${src}" alt="Planche de concept : ${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
+// ---- départ : tout pousse depuis la graine ----
+const imgs=ORDRE.flatMap(k=>ESP[k].img);
+Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{
+ const resize=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)};
+ const ro=new ResizeObserver(resize);ro.observe(cv);resize();paintBg();
+ plants.forEach((p,i)=>replant(p,.4+i*.35));ui();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('cycle').setAttribute('aria-pressed','false');plants.forEach(p=>{p.stade=5;p.fade=1})}
+ requestAnimationFrame(t=>{last=t;frame(t)});
+});
+}
+</script>
+</body>
+</html>

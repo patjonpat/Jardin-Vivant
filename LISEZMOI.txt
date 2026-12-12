@@ -1,0 +1,7 @@
+Maquettes du Jardin vivant
+
+pret/maquettes-biomes.html : les maquettes des biomes assemblees en un seul fichier (double-clic pour ouvrir).
+maquettes-biomes/ : leur code source (branche claude/project-thread-1e1vwf, version v30).
+  Code propre aux maquettes : src/maquettes/ (7 fichiers) et assets/cavernes/.
+  Le reste est le jeu sur lequel elles s'appuient. Reassembler : npm run build -> dist/maquettes.html
+styles-graphiques/index.html : les maquettes des trois styles graphiques (un seul fichier, double-clic).

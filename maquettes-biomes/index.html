@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Le Jardin vivant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="bar" id="top">
+  <div id="title" title="La sève de l'arbre : elle monte quand on le nourrit, et fait pousser tout ce que vous lancez.">🌱 <span id="ttl">Sève</span> <span id="sapbar"><i id="sapf"></i></span> <span id="wx"></span></div>
+  <div id="tools">
+    <button id="bMap" title="Afficher ou masquer la mini-carte">🗺️</button>
+    <button id="bFit" title="Recentrer la carte">⤢</button>
+    <button id="bFlux" title="Vue des flux : le réseau en lumière, puis le jardin seul">〰️</button>
+    <button id="bLab" title="L'Arbre-monde : son désir, ses conseils, ses rêves">🌳 <span class="lb">Arbre</span></button>
+    <button id="bMenu" title="Réglages : son, sauvegarde, nouvelle partie">☰</button>
+  </div>
+</div>
+<button id="order" title="Le désir de l'arbre"></button>
+<button id="exp" title="Expédition de l'escargot" hidden></button>
+<div id="spdbar" title="Vitesse du jeu"><button data-k="1" title="Vitesse normale">▶</button><button data-k="3" title="Trois fois plus vite">▶▶</button><button data-k="10" title="Dix fois plus vite">⚡</button></div>
+<div id="toast"></div>
+<div class="bar" id="tray"></div>
+<div id="actions"></div>
+<canvas id="mini" width="160" height="160" title="Mini-carte : touchez pour vous y rendre"></canvas>
+<div class="bar" id="foot"><span id="quip"></span></div>
+
+<div id="modal"><div id="card"></div></div>
+
+<script src="src/data.js"></script>
+<script src="src/world.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/art.js"></script>
+<script src="src/render.js"></script>
+<script src="src/arbre-draw.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/arbre-sim.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/arbre-ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

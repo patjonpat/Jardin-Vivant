@@ -1,0 +1,197 @@
+<title>Tressage racinaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Maquette du mini-jeu de la Serre de pollinisation : une carte de terreau au centre, les parents en haut, la graine en bas.
+   Papier peint le jour, néons cyan et rose la nuit, comme dans le Jardin du Labo. */
+:root{
+  --paper:#efe3c8; --paper2:#e6d6b4; --ink:#3b2f22; --muted:#7a6a55;
+  --soil:#c9ae84; --soil2:#bfa276; --root:#7b5a3a; --root-edge:#5c4128;
+  --sap:#e0a52a; --sap-glow:rgba(224,165,42,.45); --flow:#fff3c9;
+  --gene:#f6d36a; --dorm:#8b8f86; --dorm-ring:#a5584a; --accent:#3f7d4f; --card:#f7eedb; --chip-bg:#7b5a3a; --chip-fg:#fff6e6;
+  --display:Georgia,"Iowan Old Style","Palatino Linotype",serif; --body:Georgia,"Iowan Old Style",serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0f1226; --paper2:#151a36; --ink:#e7e9ff; --muted:#9aa0c8;
+  --soil:#182042; --soil2:#141b38; --root:#3a3f74; --root-edge:#262a52;
+  --sap:#5ff3ff; --sap-glow:rgba(95,243,255,.5); --flow:#e9ffff;
+  --gene:#ff8fe0; --dorm:#6b6f86; --dorm-ring:#ff6f8a; --accent:#5ff3ff; --card:#1a2044; --chip-bg:#5ff3ff; --chip-fg:#0f1226; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0f1226; --paper2:#151a36; --ink:#e7e9ff; --muted:#9aa0c8;
+  --soil:#182042; --soil2:#141b38; --root:#3a3f74; --root-edge:#262a52;
+  --sap:#5ff3ff; --sap-glow:rgba(95,243,255,.5); --flow:#e9ffff;
+  --gene:#ff8fe0; --dorm:#6b6f86; --dorm-ring:#ff6f8a; --accent:#5ff3ff; --card:#1a2044; --chip-bg:#5ff3ff; --chip-fg:#0f1226; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:1.7rem;margin:0;text-wrap:balance;letter-spacing:.01em}
+.lede{margin:0;color:var(--muted);line-height:1.45}
+.pairs{display:flex;flex-wrap:wrap;gap:6px}
+.pairs button{font:inherit;font-size:.92rem;border:1.5px solid var(--root);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.pairs button[aria-pressed="true"]{background:var(--chip-bg);color:var(--chip-fg);border-color:var(--chip-bg)}
+.pairs button:focus-visible,.tools button:focus-visible{outline:3px solid var(--sap);outline-offset:2px}
+.ticket{display:grid;grid-template-columns:1fr auto;gap:2px 12px;background:var(--card);border:1px dashed var(--root);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.ticket b{font-family:var(--display)}
+.ticket .r{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.board{position:relative;width:100%;max-width:440px;margin:0 auto}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+.cell{cursor:pointer}
+.cell:focus-visible .soil{stroke:var(--sap);stroke-width:4}
+.rot{transform-box:fill-box;transform-origin:center;transition:transform .22s ease}
+.seg{stroke:var(--root);stroke-width:17;stroke-linecap:round;fill:none}
+.segEdge{stroke:var(--root-edge);stroke-width:23;stroke-linecap:round;fill:none}
+.flow{stroke:var(--flow);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:2 14;opacity:0}
+.lit .seg{stroke:var(--sap)}
+.lit .segEdge{stroke:var(--sap-glow)}
+.lit .flow{opacity:.9;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.hint .soil{stroke:var(--gene);stroke-width:5}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.tools button{font:inherit;border:none;background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tools button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--root)}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92rem}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:.92rem;color:var(--muted)}
+.legend span:nth-child(odd){font-size:1.2rem;text-align:center}
+.bloom{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bloom .card{pointer-events:auto;background:var(--card);border:2px solid var(--sap);border-radius:16px;padding:16px 20px;text-align:center;box-shadow:0 0 30px var(--sap-glow);max-width:86%;animation:pop .5s ease-out}
+.bloom .card .big{font-size:3.2rem;display:block;animation:grow 1.2s ease-out}
+.bloom .card h2{font-family:var(--display);margin:6px 0 4px;font-size:1.25rem}
+.bloom .card p{margin:4px 0;color:var(--muted)}
+.bloom .card button{margin-top:8px;font:inherit;border:none;background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes grow{from{transform:scale(.2) rotate(-30deg)}}
+details{background:var(--card);border-radius:10px;padding:10px 12px}
+summary{cursor:pointer;font-family:var(--display)}
+details ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
+@media (prefers-reduced-motion: reduce){ .rot{transition:none} .lit .flow{animation:none} .bloom .card,.bloom .card .big{animation:none} }
+</style>
+
+<div class="wrap">
+  <h1>Tressage racinaire</h1>
+  <p class="lede">Maquette du mini-jeu de la Serre de pollinisation. Touchez un morceau de racine pour le tourner, autant de fois que vous voulez. Reliez les deux parents à la graine en faisant passer la sève par les gènes à transmettre, sans réveiller les gènes dormants.</p>
+
+  <div class="pairs" role="group" aria-label="Croisement à tenter" id="pairs"></div>
+  <div class="ticket" id="ticket"></div>
+
+  <div class="board">
+    <svg id="svg" role="grid" aria-label="Terreau du croisement"></svg>
+    <div class="bloom" id="bloom" hidden></div>
+  </div>
+
+  <div class="tools">
+        <button class="ghost" id="hint" type="button">💡 Indice</button>
+    <button id="again" type="button">Nouveau terreau</button>
+  </div>
+
+  <div class="legend">
+    <span>🌼🔔</span><span>Les deux parents, plantés dans la serre. La sève part d'eux.</span>
+    <span>✨</span><span>Gène à transmettre : la sève doit passer par lui.</span>
+    <span>🥀</span><span>Gène dormant : s'il est relié, l'hybride ne prend pas. Détournez la racine.</span>
+    <span>🌟</span><span>Gène rare, facultatif : relié aussi, il donne à l'hybride un petit plus pour toujours. Sinon, rien n'est perdu.</span>
+    <span>🌰</span><span>La graine : quand tout est relié, elle éclot.</span>
+  </div>
+
+  <details>
+    <summary>Comment ça s'intègrerait au jeu</summary>
+    <ul>
+      <li>On pose une Serre de pollinisation et l'on plante les deux parents dedans, ou juste à côté.</li>
+      <li>Les abeilles sont indispensables : sans ruche à côté de la serre, pas de pollinisation. Elles butinent les deux parents et remplissent leurs jauges de pollen ; plus de ruches, plus vite. Il faut aussi quelques étincelles. Le coût et la taille du terreau grandissent avec la rareté de l'hybride.</li>
+      <li>Le casse-tête lance la germination. Aucune pénalité : seul le gène rare, si on le relie, ajoute un petit plus à l'espèce.</li>
+      <li>Un croisement qui n'existe pas rend son pollen en compost, et l'essai s'inscrit au carnet. Les indices du carnet orientent les recherches.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(()=>{
+const PAIRS=[
+  {a:"🌼",an:"Lumifleur",b:"🔔",bn:"Clochette",h:"🌺",hn:"Aurore de poche",n:5,genes:2,bad:1,rar:"Commune",cost:"6 🌼 + 6 🔔 · 10 ✨",time:"1 min"},
+  {a:"🔔",an:"Clochette",b:"🌞",bn:"Fougère solaire",h:"🧪",hn:"Orchidée éprouvette",n:6,genes:3,bad:2,rar:"Rare",cost:"10 🔔 + 10 🌞 · 25 ✨",time:"2 min"},
+  {a:"❄️",an:"Fleur de givre",b:"🧪",bn:"Orchidée éprouvette",h:"🏵️",hn:"Orchidée polaire",n:7,genes:3,bad:4,rar:"Légendaire",cost:"16 ❄️ + 16 🧪 · 60 ✨",time:"3 min"}];
+const D=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];   // haut, droite, bas, gauche : dx, dy, bit, bit opposé
+const rotMask=(m,k)=>{ for(let i=0;i<((k%4)+4)%4;i++) m=((m<<1)|(m>>3))&15; return m; };
+const rnd=n=>Math.floor(Math.random()*n), shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+let P=PAIRS[0], N=5, T=[], moves=0, solved=false;
+const $=id=>document.getElementById(id), svg=$("svg"), NS="http://www.w3.org/2000/svg";
+
+// Un terreau : un arbre de racines qui relie parents, graine et gènes, sans toucher les gènes dormants ; le reste du terreau
+// s'y greffe en impasses. Puis chaque morceau est tourné au hasard.
+function generate(){
+  for(let tries=0;tries<200;tries++){
+    N=P.n; const id=(x,y)=>y*N+x, A=id(1,0), B=id(N-2,0), S=id(N>>1,N-1);
+    T=Array.from({length:N*N},(_,i)=>({i,x:i%N,y:Math.floor(i/N),base:0,turn:0,kind:"root",fixed:false}));
+    T[A].kind="a"; T[B].kind="b"; T[S].kind="s"; [A,B,S].forEach(i=>T[i].fixed=true);
+    const free=shuffle(T.filter(t=>t.kind==="root"&&t.y>0&&t.y<N-1).map(t=>t.i));
+    free.slice(0,P.bad).forEach(i=>T[i].kind="dorm");
+    free.slice(P.bad,P.bad+P.genes).forEach(i=>T[i].kind="gene");
+    const tree=new Set([A]);
+    const link=(a,b)=>{ for(const [dx,dy,bit,opp] of D) if(T[a].x+dx===T[b].x&&T[a].y+dy===T[b].y){ T[a].base|=bit; T[b].base|=opp; } };
+    const connect=start=>{ if(tree.has(start)) return true; const prev=new Map([[start,-1]]), q=[start];
+      while(q.length){ const c=q.shift();
+        if(tree.has(c)){ let k=c; while(prev.get(k)!==-1){ const p=prev.get(k); link(k,p); tree.add(p); k=p; } return true; }
+        for(const [dx,dy] of shuffle(D.slice())){ const x=T[c].x+dx, y=T[c].y+dy; if(x<0||y<0||x>=N||y>=N) continue; const j=id(x,y);
+          if(prev.has(j)||T[j].kind==="dorm"||(T[j].fixed&&!tree.has(j))) continue; prev.set(j,c); q.push(j); } }
+      return false; };
+    const terms=[S,B,...shuffle(T.filter(t=>t.kind==="gene").map(t=>t.i))];
+    if(!terms.every(connect)) continue;
+    // greffer le reste du terreau en impasses, jamais sur les parents ni la graine (ils gardent une seule racine)
+    let grew=true; while(grew){ grew=false;
+      for(const t of shuffle(T.slice())){ if(tree.has(t.i)||t.kind==="dorm") continue;
+        const nb=shuffle(D.slice()).map(([dx,dy])=>[t.x+dx,t.y+dy]).filter(([x,y])=>x>=0&&y>=0&&x<N&&y<N).map(([x,y])=>id(x,y)).find(j=>tree.has(j)&&!T[j].fixed);
+        if(nb!=null){ link(t.i,nb); tree.add(t.i); grew=true; } } }
+    { const leaf=shuffle(T.filter(t=>tree.has(t.i)&&t.kind==="root"&&t.y>0&&[1,2,4,8].includes(t.base))); if(leaf[0]) leaf[0].kind="rare"; }   // au bout d'une branche
+    T.forEach(t=>{ if(t.kind==="dorm"||!t.base) t.base=[1,3,5][rnd(3)]; });   // gènes dormants et cases isolées : une forme au hasard
+    T.forEach(t=>{ t.turn=t.fixed?0:rnd(4); });
+    if(!check().won) return;
+  }
+}
+const maskOf=t=>rotMask(t.base,t.turn);
+function lit(){ const seen=new Set([T.findIndex(t=>t.kind==="a")]), q=[...seen];
+  while(q.length){ const c=q.pop(), m=maskOf(T[c]);
+    for(const [dx,dy,bit,opp] of D){ if(!(m&bit)) continue; const x=T[c].x+dx, y=T[c].y+dy; if(x<0||y<0||x>=N||y>=N) continue; const j=y*N+x;
+      if(!seen.has(j)&&(maskOf(T[j])&opp)){ seen.add(j); q.push(j); } } }
+  return seen; }
+function check(){ const L=lit(); const need=T.filter(t=>t.kind==="b"||t.kind==="s"||t.kind==="gene").every(t=>L.has(t.i));
+  const bad=T.some(t=>t.kind==="dorm"&&L.has(t.i)); return {L,won:need&&!bad,bad}; }
+
+function draw(){
+  svg.setAttribute("viewBox",`0 0 ${N*100} ${N*100}`); svg.innerHTML="";
+  const st=getComputedStyle(document.documentElement);
+  T.forEach(t=>{
+    const g=document.createElementNS(NS,"g"); g.setAttribute("class","cell"); g.setAttribute("transform",`translate(${t.x*100} ${t.y*100})`);
+    g.setAttribute("role","gridcell"); g.dataset.i=t.i; if(!t.fixed){ g.setAttribute("tabindex","0"); g.setAttribute("aria-label","Morceau de racine : toucher pour tourner"); }
+    const soil=document.createElementNS(NS,"rect"); Object.entries({class:"soil",x:3,y:3,width:94,height:94,rx:14,fill:(t.x+t.y)%2?"var(--soil)":"var(--soil2)"}).forEach(([k,v])=>soil.setAttribute(k,v)); g.appendChild(soil);
+    const r=document.createElementNS(NS,"g"); r.setAttribute("class","rot"); r.style.transform=`rotate(${t.turn*90}deg)`;
+    const pad=document.createElementNS(NS,"rect"); Object.entries({x:0,y:0,width:100,height:100,fill:"transparent"}).forEach(([k,v])=>pad.setAttribute(k,v)); r.appendChild(pad);
+    const ends=[[50,-2],[102,50],[50,102],[-2,50]];
+    for(const cls of ["segEdge","seg","flow"]) D.forEach(([,,bit],k)=>{ if(!(t.base&bit)) return; const p=document.createElementNS(NS,"path");
+      p.setAttribute("d",`M50 50 Q${50+(k%2?0:(k?-6:6))} ${50+(k%2?(k===1?6:-6):0)} ${ends[k][0]} ${ends[k][1]}`); p.setAttribute("class",cls); r.appendChild(p); });
+    const knot=document.createElementNS(NS,"circle"); Object.entries({cx:50,cy:50,r:12,class:"seg",fill:"var(--root)"}).forEach(([k,v])=>knot.setAttribute(k,v)); r.appendChild(knot);
+    g.appendChild(r);
+    const icon={a:P.a,b:P.b,s:"🌰",gene:"✨",dorm:"🥀",rare:"🌟"}[t.kind];
+    if(icon){ if(t.kind!=="s"||!solved){ const c=document.createElementNS(NS,"circle"); Object.entries({cx:50,cy:50,r:28,fill:"var(--card)",stroke:t.kind==="dorm"?"var(--dorm-ring)":t.kind==="gene"||t.kind==="rare"?"var(--gene)":"var(--root)","stroke-dasharray":t.kind==="rare"?"6 5":"none","stroke-width":5}).forEach(([k,v])=>c.setAttribute(k,v)); g.appendChild(c); }
+      const tx=document.createElementNS(NS,"text"); Object.entries({x:50,y:52,"text-anchor":"middle","dominant-baseline":"middle","font-size":t.kind==="s"&&solved?62:34}).forEach(([k,v])=>tx.setAttribute(k,v)); tx.textContent=t.kind==="s"&&solved?P.h:icon; g.appendChild(tx); }
+    svg.appendChild(g);
+  });
+  paint();
+}
+function paint(){ const {L,won,bad}=check();
+  svg.querySelectorAll(".cell").forEach(g=>{ const i=+g.dataset.i; g.classList.toggle("lit",L.has(i)); });
+  return {won,bad}; }
+function turn(i){ if(solved) return; const t=T[i]; if(t.fixed) return; t.turn++; moves++;
+  const g=svg.querySelector(`.cell[data-i="${i}"] .rot`); g.style.transform=`rotate(${t.turn*90}deg)`; g.closest(".cell").classList.remove("hint");
+  const {won}=paint(); if(won){ solved=true; setTimeout(bloom,260); } }
+function bloom(){ draw(); const rare=T.find(t=>t.kind==="rare"), got=rare&&lit().has(rare.i);
+  $("bloom").innerHTML=`<div class="card"><span class="big">${P.h}</span><h2>${P.hn} est née</h2>${got?`<p>🌟 Avec le gène rare : variante lumineuse, +10 % de récolte pour toujours.</p>`:`<p>Sa première graine vous attend dans la serre.</p>`}<button type="button" id="again2">Nouveau terreau</button></div>`;
+  $("bloom").hidden=false; $("again2").onclick=start; }
+function start(){ solved=false; moves=0; $("bloom").hidden=true; generate(); draw();
+  $("ticket").innerHTML=`<b>${P.a} ${P.an} × ${P.b} ${P.bn}</b><span class="r">${P.rar}</span><span>Pollen : ${P.cost}</span><span class="r">${P.time} · ${N}×${N}</span>`; }
+$("pairs").innerHTML=PAIRS.map((p,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===0}">${p.a} × ${p.b} · ${p.rar}</button>`).join("");
+$("pairs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; P=PAIRS[+b.dataset.k]; $("pairs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); start(); };
+svg.addEventListener("click",e=>{ const g=e.target.closest(".cell"); if(g) turn(+g.dataset.i); });
+svg.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const g=e.target.closest(".cell"); if(g){ e.preventDefault(); turn(+g.dataset.i); } } });
+$("again").onclick=start;
+$("hint").onclick=()=>{ if(solved) return; const wrong=T.filter(t=>!t.fixed&&maskOf(t)!==t.base&&t.kind!=="dorm"); const t=wrong[rnd(wrong.length)]; if(!t) return;
+  const g=svg.querySelector(`.cell[data-i="${t.i}"]`); g.classList.add("hint"); setTimeout(()=>g.classList.remove("hint"),2200); };
+start();
+})();
+</script>

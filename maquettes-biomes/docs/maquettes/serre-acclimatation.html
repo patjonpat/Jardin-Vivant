@@ -1,0 +1,195 @@
+<title>Serre d'acclimatation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday, un carnet de jardinier-chercheur
+   IDEA quatre parcelles d'essai et une serre, comme un vrai jardin expérimental
+   PICTURE les parcelles elles-mêmes : chaque plante change de teinte en s'acclimatant à son sol
+   COLOUR papier crème chaud, encre brune, vert feuille ; chaque sol porte sa couleur (rouille, acide, uranium, sable)
+   TYPE Georgia (celle du jeu), petites capitales évitées
+   LAYOUT laptop : parcelles en ligne sur toute la largeur, puis grainothèque et serre côte à côte ; téléphone : tout empilé */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3ead6,#151a14);--card:light-dark(#fbf6ea,#1f261d);--ink:light-dark(#33281c,#e9eadb);--muted:light-dark(#7b6a55,#a4ab95);
+  --leaf:light-dark(#3f7d4f,#7fd38f);--line:light-dark(#d8c7a6,#38432f);--accent:light-dark(#b0542a,#ff9a6a);
+  --fer:#b4532d;--acide:#9bc53d;--uranium:#57e86b;--sable:#d8b56a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Iowan Old Style",serif;margin:0;overflow-x:clip}
+.band{padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:21px;margin:0 0 8px}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+.guide{background:var(--card);border-left:4px solid var(--leaf);border-radius:0 12px 12px 0;padding:10px 14px}
+.guide b{color:var(--leaf)}
+.plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.plot{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}
+.plot.target{outline:3px dashed var(--leaf);outline-offset:2px}
+.plot svg{width:100%;height:auto;display:block;border-radius:10px}
+.plot .nm{font-weight:bold}
+.plot small{color:var(--muted);font-size:13px}
+.gauge{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:99px;transition:width .4s linear}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.seed{border:1.5px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;cursor:pointer;background:transparent;color:var(--ink);font:inherit;text-align:left}
+.seed.sel{border-color:var(--leaf);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 35%,transparent)}
+.seed svg{width:52px;height:52px}
+.seed b{display:block;font-size:14px;line-height:1.2}
+.seed small{display:block;font-size:13px;color:var(--muted);line-height:1.25}
+.stars{color:var(--accent);font-size:13px}
+.hc{border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px}
+.hc.ok{border-style:solid;border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 8%,transparent)}
+.hc b{display:block;font-size:14px}
+.hc small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.slots{display:flex;align-items:center;gap:8px;margin:8px 0}
+.slot{flex:1;min-height:58px;border:1.5px dashed var(--line);border-radius:12px;padding:6px 8px;font-size:14px;display:flex;align-items:center;gap:6px}
+.slot svg{width:40px;height:40px;flex:none}
+button.act{font:inherit;font-size:15px;border:none;border-radius:99px;padding:9px 16px;background:var(--leaf);color:var(--card);cursor:pointer}
+button.act.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.act:disabled{opacity:.45;cursor:default}
+button:focus-visible,.plot:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pick{border:1.5px solid var(--leaf);border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:transparent;color:var(--ink);font:inherit}
+.pick svg{width:64px;height:64px}
+.pick b{display:block;font-size:14px;line-height:1.2}
+.pick small{display:block;font-size:13px;color:var(--muted)}
+.inv{font-size:14px;color:var(--muted)}
+.log{font-size:14px;color:var(--muted);min-height:1.5em}
+.speed{margin-left:auto}
+@media(max-width:820px){.plots{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.picks{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
+</style>
+
+<div class="band">
+  <div class="row"><h1>Serre d'acclimatation</h1><button class="act ghost speed" id="speed" type="button" aria-pressed="false">Temps normal</button></div>
+  <p class="lede">Maquette de la boucle centrale de la refondation. Plantez une graine sur un sol particulier : elle s'y habitue et donne une lignée qui a un talent. Croisez deux lignées dans la serre, choisissez la graine à garder, puis renforcez-la à l'engrais. Le temps est raccourci pour l'essai ; le bouton en haut l'accélère encore.</p>
+  <div class="guide" id="guide"></div>
+
+  <div class="plots" id="plots"></div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>Grainothèque</h2>
+      <p class="inv" id="inv"></p>
+      <div class="seeds" id="seeds"></div>
+      <div class="row" style="margin-top:10px"><button class="act ghost" id="boost" type="button">Renforcer la graine choisie</button></div>
+    </div>
+    <div class="panel">
+      <h2>Serre de croisement</h2>
+      <p class="inv">Choisissez une graine acclimatée dans la grainothèque, puis « Mettre en serre ». Deux parents, et les abeilles font le reste.</p>
+      <div class="slots"><div class="slot" id="slotA">Parent 1</div><div class="slot" id="slotB">Parent 2</div></div>
+      <div class="row"><button class="act ghost" id="put" type="button">Mettre en serre</button><button class="act" id="cross" type="button">Croiser</button><button class="act ghost" id="empty" type="button">Vider</button></div>
+      <div class="gauge" style="margin-top:10px"><i id="crossG" style="background:var(--accent)"></i></div>
+      <div id="picks"></div>
+    </div>
+  </div>
+  <div class="panel"><h2>Gisements difficiles</h2><p class="inv">Ce qu'aucune plante n'exploite seule : il faut une lignée qui réunisse les deux talents. Voilà à quoi sert le croisement.</p><div class="seeds" id="hard"></div></div>
+  <p class="log" id="log" aria-live="polite"></p>
+</div>
+
+<script>
+{
+const SP={fou:{name:"Fougère",fem:true},lumi:{name:"Lumifleur",fem:true},clo:{name:"Clochette",fem:true},sol:{name:"Fougère solaire",fem:true},aur:{name:"Aurore",fem:true},car:{name:"Carillon",fem:false}};
+const HYB={"clo+lumi":"aur","fou+lumi":"sol","clo+fou":"car"};
+const SOIL={fer:{name:"Filon de fer",col:"#b4532d",t:"ferreuse",tm:"ferreux",does:"extrait le fer par ses racines"},
+  acide:{name:"Mare acide",col:"#9bc53d",t:"acidophile",tm:"acidophile",does:"pousse dans l'acide"},
+  uranium:{name:"Sol radioactif",col:"#57e86b",t:"radiotrophe",tm:"radiotrophe",does:"tire sa vigueur du rayonnement"},
+  sable:{name:"Dune de sable",col:"#d8b56a",t:"des sables",tm:"des sables",does:"se passe d'eau"}};
+const SOILS=Object.keys(SOIL);
+let seq=0;
+const mk=(sp,p=null,s=null,lv=1,q=null)=>({id:++seq,sp,p,s,lv,q});
+// caractères tirés au sort à chaque croisement : c'est ce qui rend chaque graine différente
+const QUIRKS={vig:{n:"Vigoureuse",d:"rendement +30 %"},fru:{n:"Frugale",d:"boit deux fois moins"},cha:{n:"Chanteuse",d:"s'accorde avec ses voisines"},rob:{n:"Robuste",d:"lente, mais ne craint rien"},
+  lum:{n:"Mutation : luminescente",d:"donne un peu de vigueur la nuit",mut:1},rac:{n:"Mutation : racines voyageuses",d:"s'étend vers le gisement voisin",mut:1}};
+// gisements difficiles : seule une lignée qui réunit les deux talents peut les exploiter. C'est le but du croisement.
+const HARD=[{n:"Fer des tourbières acides",k:["fer","acide"],r:"fer pur, deux fois plus vite"},{n:"Uranium des dunes",k:["uranium","sable"],r:"vigueur radiotrophe sans eau"},{n:"Boues radioactives",k:["acide","uranium"],r:"une essence précieuse rare"}];
+const fits=(l,H)=>l.p&&l.s&&H.k.includes(l.p)&&H.k.includes(l.s);
+const st={seeds:[mk("fou"),mk("lumi"),mk("clo")],sel:null,slots:[null,null],plots:SOILS.map(k=>({soil:k,g:null,t:0,dur:0})),done:0,cross:null,picks:null,engrais:3,mineral:0,fast:false,step:0};
+const $=id=>document.getElementById(id);
+const name=l=>{ const S=SP[l.sp], adj=k=>k?(S.fem?SOIL[k].t:SOIL[k].tm):""; return [S.name,adj(l.p),l.s?"· "+adj(l.s):""].filter(Boolean).join(" "); };
+const talents=l=>(l.p?"Fort : "+SOIL[l.p].does+(l.s?". Faible : "+SOIL[l.s].does:""):"Pas encore de talent")+(l.q?`. ${QUIRKS[l.q].n} : ${QUIRKS[l.q].d}`:"")+".";
+const lvl=l=>"★".repeat(l.lv)+"☆".repeat(3-l.lv);
+// la plante, dessinée selon son espèce ; elle prend la teinte de son sol à mesure qu'elle s'y acclimate
+function plant(l,soil,f=1,size=120){
+  const tint=k=>k?SOIL[k].col:"#4f9a5a", mixc=(a,b,t)=>`color-mix(in srgb,${b} ${Math.round(t*100)}%,${a})`;
+  const leaf=soil?mixc("#4f9a5a",SOIL[soil].col,f*.85):l.p?mixc("#4f9a5a",tint(l.p),.7):"#4f9a5a";
+  const sc=.75+.12*(l.lv||1), droop=soil?Math.sin(Math.min(1,f*3)*Math.PI)*8:0, H=size;
+  let g=`<svg viewBox="0 0 120 ${H}" aria-hidden="true">`;
+  if(soil){ g+=`<rect width="120" height="${H}" fill="${SOIL[soil].col}" opacity=".16"/>`;
+    for(let k=0;k<7;k++) g+=`<circle cx="${10+k*17}" cy="${H-8-(k%2)*4}" r="${3+(k%3)}" fill="${SOIL[soil].col}" opacity=".55"/>`; }
+  g+=`<ellipse cx="60" cy="${H-12}" rx="30" ry="6" fill="#7a5a3a"/><g transform="translate(60 ${H-14}) scale(${sc}) rotate(${droop*.3})">`;
+  const sp=l.sp;
+  if(sp==="fou"||sp==="sol"){ for(const a of [-34,-14,6,26]) g+=`<g transform="rotate(${a})"><path d="M0 0 Q4 -40 0 -78" stroke="${leaf}" stroke-width="3" fill="none"/>${[0,1,2,3,4,5].map(k=>`<path d="M0 ${-14-k*11} l${10-k} -6 M0 ${-14-k*11} l${-10+k} -6" stroke="${leaf}" stroke-width="3" stroke-linecap="round"/>`).join("")}</g>`;
+    if(sp==="sol") g+=`<circle cx="0" cy="-84" r="9" fill="#ffc21e"/>`; }
+  else { g+=`<path d="M0 0 Q${4+droop*.4} -36 0 -70" stroke="${leaf}" stroke-width="4" fill="none"/><ellipse cx="-12" cy="-28" rx="12" ry="5" fill="${leaf}" transform="rotate(-25 -12 -28)"/><ellipse cx="12" cy="-40" rx="12" ry="5" fill="${leaf}" transform="rotate(25 12 -40)"/>`;
+    if(sp==="lumi") g+=[0,1,2,3,4,5].map(k=>`<ellipse cx="${Math.cos(k*1.05)*11}" cy="${-74+Math.sin(k*1.05)*11}" rx="8" ry="4.5" fill="#ffcf3a" transform="rotate(${k*60} ${Math.cos(k*1.05)*11} ${-74+Math.sin(k*1.05)*11})"/>`).join("")+`<circle cx="0" cy="-74" r="6" fill="#c46a1e"/>`;
+    else if(sp==="clo") g+=[[-10,-62],[8,-70],[-2,-80]].map(([x,y])=>`<path d="M${x-7} ${y} Q${x} ${y-14} ${x+7} ${y} Z" fill="#6a9ff0"/>`).join("");
+    else if(sp==="aur") g+=[0,1,2,3,4].map(k=>`<ellipse cx="0" cy="-80" rx="5" ry="13" fill="${["#ff8ad8","#b98aff","#7ad8ff","#9affc0","#ffd27a"][k]}" transform="rotate(${k*72-36} 0 -74)"/>`).join("");
+    else if(sp==="car") g+=[[-12,-58],[0,-66],[12,-58]].map(([x,y])=>`<rect x="${x-3}" y="${y-14}" width="6" height="16" rx="3" fill="#e0b04a"/>`).join(""); }
+  if(soil&&f>.4||(!soil&&l.p)){ const k=soil||l.p, c=SOIL[k].col; g+=k==="uranium"?`<circle cx="0" cy="-50" r="${18+10*f}" fill="${c}" opacity=".18"/>`:k==="fer"?`<path d="M-8 -30 l4 -3 M6 -44 l4 -3" stroke="#e9e2d8" stroke-width="2" stroke-linecap="round" opacity=".8"/>`:""; }
+  return g+`</g></svg>`;
+}
+const accDur=()=>40*(1+.35*st.done);   // chaque acclimatation dure un peu plus que la précédente (en secondes d'essai)
+function say(t){ $("log").textContent=t; }
+function guide(){
+  const g=[[()=>st.done>0||st.plots.some(p=>p.g),"Touchez une graine de la grainothèque, puis une parcelle : elle s'y acclimatera."],
+    [()=>st.seeds.some(l=>l.p),"Laissez-la s'habituer. Sa teinte change à mesure ; quand la jauge est pleine, une graine acclimatée rejoint la grainothèque."],
+    [()=>st.seeds.filter(l=>l.p).length>=2,"Acclimatez une autre espèce sur un autre sol : il faudra deux talents différents pour un croisement intéressant."],
+    [()=>st.seeds.some(l=>l.s),"Mettez deux graines acclimatées en serre (bouton « Mettre en serre ») et croisez-les : vous choisirez ensuite la graine à garder."],
+    [()=>HARD.some(H=>st.seeds.some(l=>fits(l,H))),"Visez un gisement difficile (en bas) : il faut une lignée qui réunisse ses deux talents, le fort et le faible."],
+    [()=>st.seeds.some(l=>l.lv>1),"Renforcez une lignée à l'engrais : elle passe au niveau 2. Le niveau 3 demandera un super-minéral."],
+    [()=>st.seeds.some(l=>l.lv>2),"Un super-minéral vous attend : il porte une lignée au niveau 3."]];
+  const cur=g.find(([ok])=>!ok()); $("guide").innerHTML=cur?`<b>À faire :</b> ${cur[1]}`:"<b>Boucle complète.</b> Vous avez acclimaté, croisé, sélectionné et renforcé. Est-ce amusant ? C'est la question de cette maquette.";
+}
+function render(){
+  $("plots").innerHTML=st.plots.map((p,k)=>{ const S=SOIL[p.soil], f=p.g?Math.min(1,p.t/p.dur):0;
+    return `<div class="plot${st.sel&&!p.g?" target":""}" data-k="${k}" tabindex="0" role="button" aria-label="${S.name}"><span class="nm">${S.name}</span>${p.g?plant(p.g,p.soil,f):plant({sp:"fou",lv:0},p.soil,0).replace(/<g transform.*<\/g>/s,"")}`+
+      `<div class="gauge"><i style="width:${f*100}%;background:${S.col}"></i></div><small>${p.g?(f<.25?"La plante souffre un peu, puis s'habitue… ":"S'acclimate… ")+Math.ceil((p.dur-p.t)/(st.fast?8:1))+" s":"Libre · donne le talent « "+S.t+" »"}</small></div>`; }).join("");
+  $("seeds").innerHTML=st.seeds.map(l=>`<button class="seed${st.sel===l.id?" sel":""}" data-id="${l.id}" type="button">${plant(l,null,1,96)}<span><b>${name(l)}</b><span class="stars">${lvl(l)}</span><small>${talents(l)}</small></span></button>`).join("");
+  $("inv").textContent=`Engrais : ${st.engrais} sac${st.engrais>1?"s":""} · Super-minéral : ${st.mineral}`;
+  ["A","B"].forEach((s,k)=>{ const l=st.seeds.find(x=>x.id===st.slots[k]); $("slot"+s).innerHTML=l?`${plant(l,null,1,96)}<span>${name(l)}</span>`:`Parent ${k+1}`; });
+  $("cross").disabled=!(st.slots[0]&&st.slots[1])||!!st.cross||!!st.picks;
+  $("crossG").style.width=st.cross?`${100*st.cross.t/st.cross.dur}%`:"0";
+  $("picks").innerHTML=st.picks?`<p class="inv" style="margin-top:10px">Trois graines sont nées. Choisissez celle que vous gardez :</p><div class="picks">`+st.picks.map((l,k)=>`<button class="pick" data-p="${k}" type="button">${plant(l,null,1,110)}<b>${name(l)}</b><small>${talents(l)}</small></button>`).join("")+`</div>`:"";
+  $("hard").innerHTML=HARD.map(H=>{ const l=st.seeds.find(x=>fits(x,H)); return `<div class="hc${l?" ok":""}"><span><b>${l?"✔ ":""}${H.n}</b><small>Demande : ${SOIL[H.k[0]].t} + ${SOIL[H.k[1]].t}. Donne : ${H.r}.</small><small>${l?"Exploité par "+name(l):"Aucune lignée ne convient encore"}</small></span></div>`; }).join("");
+  guide();
+}
+function tick(dt){
+  st.plots.forEach(p=>{ if(!p.g) return; p.t+=dt; if(p.t>=p.dur){ const l=mk(p.g.sp,p.soil,p.g.p&&p.g.p!==p.soil?p.g.p:p.g.s,p.g.lv); st.seeds.push(l); st.done++; say(`Graine acclimatée : ${name(l)}. ${SOIL[p.soil].does[0].toUpperCase()+SOIL[p.soil].does.slice(1)}.`); p.g=null; } });
+  if(st.cross){ st.cross.t+=dt; if(st.cross.t>=st.cross.dur){ const [a,b]=st.cross.par, hy=HYB[[a.sp,b.sp].sort().join("+")];
+    const ts=[...new Set([a.p,b.p,a.s,b.s].filter(Boolean))], q=Object.keys(QUIRKS).filter(k=>!QUIRKS[k].mut).sort(()=>Math.random()-.5);
+    const t1=ts[0], t2=ts[1]||null, mut=Math.random()<.35?(Math.random()<.5?"lum":"rac"):q[2];
+    // trois graines vraiment différentes : l'ordre des talents (fort / faible) et un caractère propre à chacune
+    st.picks=[mk(a.sp,t1,t2,1,q[0]),mk(b.sp,t2||t1,t2?t1:null,1,q[1]),mk(hy||a.sp,t1,t2,1,mut)];
+    st.cross=null; say("La serre a donné trois graines. À vous de choisir."); } }
+  render();
+}
+let last=performance.now(); setInterval(()=>{ const now=performance.now(), dt=(now-last)/1000*(st.fast?8:1); last=now; tick(dt); },400);
+document.addEventListener("click",e=>{
+  const sd=e.target.closest(".seed"), pl=e.target.closest(".plot"), pk=e.target.closest(".pick");
+  if(sd){ const id=+sd.dataset.id; st.sel=st.sel===id?null:id;
+    render(); return; }
+  if(pl){ const p=st.plots[+pl.dataset.k]; if(p.g){ say("Cette parcelle est occupée."); return; } const l=st.seeds.find(x=>x.id===st.sel);
+    if(!l){ say("Touchez d'abord une graine de la grainothèque."); return; }
+    p.g=l; p.t=0; p.dur=accDur(); st.sel=null; say(`${name(l)} plantée sur ${SOIL[p.soil].name.toLowerCase()}. L'acclimatation prendra ${Math.round(p.dur)} s.`); render(); return; }
+  if(pk){ const l=st.picks[+pk.dataset.p]; st.seeds.push(l); st.picks=null; st.slots=[null,null];
+    if(!st.mineral&&!st.gift){ st.gift=1; st.mineral=1; say(`${name(l)} rejoint la grainothèque. L'escargot rentre d'une autre planète avec un super-minéral : il porte une lignée au niveau 3.`); }
+    else say(`${name(l)} rejoint la grainothèque.`); render(); return; }
+});
+$("cross").onclick=()=>{ const par=st.slots.map(id=>st.seeds.find(l=>l.id===id)); st.cross={par,t:0,dur:20}; say("Les abeilles portent le pollen. La graine germe…"); render(); };
+$("put").onclick=()=>{ const l=st.seeds.find(x=>x.id===st.sel); if(!l){ say("Choisissez d'abord une graine."); return; } if(!l.p){ say("Seule une graine acclimatée a un talent à transmettre."); return; }
+  if(st.cross||st.picks){ say("La serre est occupée."); return; } if(st.slots.includes(l.id)){ say("Elle y est déjà."); return; }
+  const i=st.slots.indexOf(null); if(i<0){ say("Deux parents au plus : videz la serre d'abord."); return; } st.slots[i]=l.id; st.sel=null; render(); };
+$("empty").onclick=()=>{ st.slots=[null,null]; render(); };
+$("boost").onclick=()=>{ const l=st.seeds.find(x=>x.id===st.sel); if(!l){ say("Choisissez d'abord une graine à renforcer."); return; }
+  if(!l.p){ say("Une graine sans talent ne gagne rien à l'engrais : acclimatez-la d'abord."); return; }
+  if(l.lv===1){ if(!st.engrais){ say("Plus d'engrais."); return; } st.engrais--; l.lv=2; say(`${name(l)} passe au niveau 2 : elle travaille plus vite.`); }
+  else if(l.lv===2){ if(!st.mineral){ say("Le niveau 3 demande un super-minéral, qu'on ne trouve que sur d'autres planètes."); return; } st.mineral--; l.lv=3; say(`${name(l)} atteint le niveau 3.`); }
+  else say("Niveau maximal."); render(); };
+$("speed").onclick=()=>{ st.fast=!st.fast; $("speed").textContent=st.fast?"Temps accéléré ×8":"Temps normal"; $("speed").setAttribute("aria-pressed",st.fast); };
+render();
+}
+</script>
