@@ -1,0 +1,61 @@
+"use strict";
+// Les matières (ITEMS) : nom, couleur, valeur pour l'arbre. Aucune logique ici ; leur dessin est dans dessin/icones.js.
+
+const ITEMS={
+  sap:{liq:1,c:"#5bb8ff",v:1,n:0,name:"Sève",em:"💧"},
+  light:{c:"#ffd84a",v:1,n:2,name:"Lumière",em:"🔆"},
+  note:{c:"#5fe0c8",v:1,n:4,name:"Note",em:"🎵"},
+  quartz:{c:"#cfc6e0",v:1,n:1,name:"Quartz",em:"🪨"},
+  eau:{liq:1,c:"#3fa2e0",v:1,n:3,name:"Eau",em:"🌊"},
+  verre:{c:"#bfefff",v:3,n:6,name:"Verre",em:"🔷"},
+  lueur:{c:"#6ff4ff",v:2,n:9,name:"Spores luisantes",em:"🍄"},
+  eaulum:{liq:1,c:"#3fd6ff",v:3,n:11,name:"Eau-lumière",em:"🫧"},
+  ambrin:{c:"#ffb347",v:4,n:8,name:"Ambre-de-braise",em:"🟠"},
+  lune:{c:"#e4ecff",v:5,n:13,name:"Verre-lune",em:"🌙"},
+  nectar:{liq:1,c:"#ff9ad0",v:3,n:5,name:"Nectar",em:"🍯"},
+  aurore:{c:"#b48cff",v:3,n:7,name:"Aurore",em:"🌈"},
+  resine:{c:"#7bd86a",v:3,n:3,name:"Résine",em:"🌲"},
+  cristal:{c:"#e8fbff",v:8,n:9,name:"Cristal",em:"💎"},
+  fv:{c:"#4fd16b",v:0,n:5,name:"Fiole verte",em:"🟢",flask:1},
+  fb:{c:"#4f8ff0",v:0,n:7,name:"Fiole bleue",em:"🔵",flask:1},
+  fp:{c:"#b05ff0",v:0,n:9,name:"Fiole violette",em:"🟣",flask:1},
+  etoile:{c:"#fff3a8",v:2,n:11,name:"Poussière d'étoile",em:"🌠"},
+  perle:{c:"#3c3458",v:5,n:12,name:"Perle d'ombre",em:"🌑"},   // 1.21 : née du noir complet, d'un Mycène ou d'une Clavaire épanouis
+  rayon:{c:"#ffe07a",v:3,n:10,name:"Rayon de puits",em:"✨"},   // 1.21 : la lumière concentrée de l'Héliante
+  graine:{c:"#c89a5a",v:8,n:14,name:"Graine de crépuscule",em:"🌰"},   // 1.21 : le noir et le jour dans une graine
+  lentille:{c:"#a8f0ff",v:6,n:10,name:"Lentille",em:"🔍"},
+  // précurseurs végétaux : ce que donnent les plantes hybrides ; une machine en tire le produit, plus vite que la recette classique
+  gomme:{c:"#a77a3a",v:2,n:3,name:"Gomme végétale",em:"🟤"},
+  irise:{c:"#d6b8ff",v:2,n:7,name:"Écaille irisée",em:"🪩"},
+  sucs:{c:"#ffc1e3",v:2,n:5,name:"Sucs floraux",em:"🌸"},
+  germe:{c:"#d9f7ff",v:4,n:9,name:"Germe cristallin",em:"🧊"},
+  marin:{c:"#e9f0f2",v:1,n:8,name:"Cristaux marins",em:"🐚"},
+  sablef:{c:"#ffb46a",v:2,n:6,name:"Sable fondu",em:"⏳"},
+  givreopt:{c:"#cdf6ff",v:4,n:10,name:"Givre optique",em:"🪞"},
+  fd:{c:"#f2c94c",v:0,n:12,name:"Fiole dorée",em:"🟡",flask:1},
+  lotus:{liq:1,c:"#ff9fc8",v:4,n:8,name:"Essence de lotus",em:"🪷"},
+  eclair:{c:"#c6a8ff",v:4,n:11,name:"Éclair en bouteille",em:"⚡"},
+  miel:{c:"#f2b134",v:3,n:6,name:"Miel",em:"🐝"},
+  compost:{c:"#8a6a44",v:1,n:1,name:"Compost",em:"🪱",mat:1},
+  fa:{c:"#f08a24",v:0,n:12,name:"Fiole d'ambre",em:"🟠",flask:1},
+  fer:{c:"#b0644a",v:1,n:-2,name:"Minerai de fer",em:"🔩"},
+  charbon:{c:"#3a3a40",v:1,n:-3,name:"Charbon",em:"⚫"},
+  argile:{c:"#c8804e",v:1,n:-1,name:"Argile",em:"🟫"},
+  soufre:{c:"#f2d64a",v:2,n:6,name:"Soufre",em:"🟨"},
+  uranium:{c:"#6af04a",v:3,n:13,name:"Uranium",em:"☢️"},
+  opale:{c:"#c8b8ff",v:12,n:14,name:"Opale",em:"🔮"},
+  cuivre:{c:"#d07a40",v:3,n:-1,name:"Cuivre",em:"🟠"},
+  latex:{c:"#f4ead0",v:6,n:5,name:"Latex",em:"🧴"},
+  spores:{c:"#e8a8ff",v:9,n:13,name:"Spores luminescentes",em:"💫"},
+  helium3:{c:"#bfe6ff",v:8,n:12,name:"Hélium-3",em:"✴️"},   // une foreuse sur Séléné : environ 35 ✨ par minute
+  brut:{liq:1,c:"#3a2a22",v:1,n:-4,name:"Pétrole brut",em:"🛢️"},
+  kerosene:{liq:1,c:"#f0c040",v:6,n:9,name:"Kérosène",em:"⛽"},
+  biokero:{liq:1,c:"#9ad04a",v:6,n:10,name:"Biokérosène",em:"🍃"},
+  eausalee:{liq:1,c:"#4ac0c8",v:1,n:3,name:"Eau salée",em:"💠"},
+  sel:{c:"#f4f4f0",v:2,n:8,name:"Sel",em:"🧂"},
+  lingot:{c:"#b8c0c8",v:4,n:1,name:"Lingot d'acier",em:"🥈",mat:1},
+  brique:{c:"#b8583a",v:3,n:0,name:"Brique",em:"🧱",mat:1},
+  engrenage:{c:"#9aa0a8",v:6,n:2,name:"Engrenage",em:"⚙️",mat:1},
+  combustible:{c:"#4af0a0",v:10,n:11,name:"Combustible nucléaire",em:"🔋"},
+  ft:{c:"#8a5a3a",v:0,n:4,name:"Fiole tellurique",em:"🟤",flask:1}
+};

@@ -1,0 +1,335 @@
+<title>L'Arbre-monde</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, doux et calme : un jardin qui pense
+   IDEA une planche de botaniste vivante : le terrain est la page, l'arbre parle dans la marge
+   PICTURE la parcelle 9 × 9 autour de l'Arbre-monde, racines, plantes et lianes animées
+   COLOUR papier #f3ead6, encre #3b2f22, mousse #4f8a4a, sève #3fa7c9, accent rose #d9577a ; nuit bleu profond et néons
+   TYPE Fraunces + Nunito
+   LAYOUT laptop : parcelle à gauche, l'arbre qui parle et la fiche à droite ; téléphone : bulle, parcelle, outils, fiche */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ead6,#0f1626);--card:light-dark(#fbf6ea,#172238);--ink:light-dark(#3b2f22,#dbe9f5);--soft:light-dark(#7a6a55,#8ea3bd);
+--line:light-dark(#dccfb4,#2a3a57);--moss:light-dark(#4f8a4a,#5fe0a0);--sap:light-dark(#3fa7c9,#4fd8ff);--rose:light-dark(#d9577a,#ff6fae);
+--soil:light-dark(#e6d7b8,#1b2740);--root:light-dark(#8a5a35,#c98a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 28px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(26px,4vw,36px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;max-width:1100px;margin-inline:auto}
+.sub{color:var(--soft);font-size:14px;margin:2px 0 0}
+.stat{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;white-space:nowrap}
+button{font:600 15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--moss)}
+button.on{background:var(--moss);color:var(--bg);border-color:var(--moss)}
+button:focus-visible{outline:3px solid var(--sap);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;max-width:1100px;margin:0 auto;align-items:start}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.boardwrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+#board{display:block;width:100%;aspect-ratio:1;touch-action:manipulation;user-select:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.side{display:flex;flex-direction:column;gap:14px}
+.say{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;position:relative}
+.say h2,.card h2{font:700 19px Fraunces,Georgia,serif;margin:0 0 6px}
+.need{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--rose) 10%,transparent);border-radius:12px;padding:8px 10px;margin:8px 0}
+.need svg{width:44px;height:44px;flex:none}
+#speech{font-style:italic;margin:6px 0 10px;min-height:3em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+#info p{margin:4px 0}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--moss)}
+#log{margin:0;padding-left:18px;color:var(--soft);font-size:14px}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 80%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+[hidden]{display:none!important}
+.modal .card{max-width:560px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.forms button{border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;text-align:center;height:auto}
+.forms svg{width:110px;height:110px}
+.forms b{font:700 17px Fraunces,Georgia,serif}
+.forms span{font-size:14px;color:var(--soft);font-weight:400}
+.win{color:var(--rose);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="top">
+  <div><h1>L'Arbre-monde</h1><p class="sub">Maquette : une pousse, des racines, des métamorphoses, et un arbre qui sait ce qu'il veut.</p></div>
+  <div class="stat"><span class="pill" id="seve">💧 12 sève</span><button id="speed">Vitesse ×1</button><button id="reset">Recommencer</button></div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="boardwrap"><svg id="board" viewBox="0 0 900 900" aria-label="La parcelle de l'Arbre-monde"></svg></div>
+    <div class="tools" id="tools">
+      <button data-m="voir" class="on">👁 Observer</button>
+      <button data-m="racine">Étendre les racines <small>(3)</small></button>
+      <button data-m="planter">Planter une pousse <small>(4)</small></button>
+      <button data-m="relier">Relier</button>
+    </div>
+    <p class="hint" id="modehint">Touchez une case pour l'observer.</p>
+  </div>
+  <div class="side">
+    <div class="say">
+      <h2>L'Arbre-monde dit :</h2>
+      <div class="need" id="need"></div>
+      <p id="speech"></p>
+      <button id="ask">Demander conseil à l'arbre</button>
+    </div>
+    <div class="card" id="info"><h2>Fiche</h2><p>Touchez une plante, un filon ou l'arbre.</p></div>
+    <div class="card"><h2>Carnet</h2><ul id="log"></ul></div>
+  </div>
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="mcard"></div></div>
+
+<script>
+{
+const N=9, TREE=4*9+4;
+const MAP=["........."," qq....b."," q.....bb",".........","....T....",".........","ee.......","eee....r."," e......."].map(r=>r.replace(/ /g,"."));
+const TER=[]; MAP.forEach(r=>[...r].forEach(ch=>TER.push(ch==="T"?".":ch)));
+const TNAME={q:"filon de quartz",b:"pierre de braise",e:"mare",r:"rocher",".":"terre"};
+const TLE={q:"le filon de quartz",b:"la pierre de braise",e:"la mare"}, TAU={q:"au filon de quartz",b:"à la pierre de braise",e:"à la mare"}, TUN={q:"un filon de quartz",b:"une pierre de braise",e:"une mare"}, TAUT={q:"un autre filon de quartz",b:"une autre pierre de braise",e:"une autre mare"};
+const IT={seve:{n:"sève",c:"#3fa7c9"},quartz:{n:"quartz",le:"le quartz",de:"de quartz",son:"son quartz",c:"#a98be8"},chaleur:{n:"chaleur",le:"la chaleur",de:"de chaleur",son:"sa chaleur",c:"#f08a3c"},eau:{n:"eau",le:"l'eau",de:"d'eau",son:"son eau",c:"#4a98e0",liq:1},verre:{n:"verre",le:"le verre",de:"de verre",son:"son verre",c:"#9fe3e0"},lentille:{n:"lentille de rosée",le:"les lentilles de rosée",de:"de lentilles",son:"ses lentilles de rosée",c:"#f4c6e0"}};
+// les espèces : on ne plante que la Pousse primordiale ; au contact d'un milieu, elle prend une de ses deux formes (au choix),
+// et nourrie de deux ressources dont l'arbre a rêvé, elle devient la plante qui les assemble
+const SP={
+ prim:{n:"Pousse primordiale",d:"La mère de toutes. Sur la terre, elle nourrit l'arbre de sève par les racines. Au contact d'une ressource, elle devient autre chose.",cost:4},
+ cri:{n:"Cristallière",k:"q",out:"quartz",per:3,d:"Des feuilles de cristal, et une fleur en prismes qui scintille. Du quartz toutes les 3 s.",cost:6},
+ geo:{n:"Géode chantante",k:"q",out:"quartz",per:5,sap:1,d:"Elle porte une géode comme un fruit, et fredonne. Plus lente, mais donne aussi de la sève.",cost:6},
+ pyr:{n:"Pyrophyte",k:"b",out:"chaleur",per:3,d:"Une fleur de flammes sur une tige bien verte : elle ne brûle rien. De la chaleur toutes les 3 s.",cost:6},
+ bra:{n:"Braisière",k:"b",out:"chaleur",per:5,sap:1,d:"Une rosette charnue aux pointes de braise. Plus lente, mais donne aussi de la sève.",cost:6},
+ ros:{n:"Roseau-siphon",k:"e",out:"eau",per:3,d:"Il boit la mare à la paille. De l'eau toutes les 3 s.",cost:6},
+ nen:{n:"Nénuphar-cœur",k:"e",out:"eau",per:5,sap:1,d:"Il flotte, il réfléchit, il donne aussi de la sève.",cost:6},
+ sou:{n:"Souffleuse de verre",asm:["quartz","chaleur"],out:"verre",per:4,d:"Née d'un rêve de l'arbre : elle fond le quartz à la chaleur et souffle du verre.",cost:8},
+ per:{n:"Perleuse",asm:["verre","eau"],out:"lentille",per:5,d:"Elle polit le verre dans une goutte d'eau : une lentille de rosée.",cost:8}};
+const PAIR={q:["cri","geo"],b:["pyr","bra"],e:["ros","nen"]};
+const STAGE=[8,10];   // secondes pour chaque temps de la métamorphose
+const stageDur=c=>STAGE[c.acc.st]*(c.acc.to?.6:(S.known[c.acc.k]?.5:1));   // une forme déjà connue revient deux fois plus vite
+let S, mode="voir", seed="prim", linkFrom=null, sel=null, speed=1, hintN=0, modalFor=null;
+function fresh(){
+  S={seve:12,grid:Array(N*N).fill(null),root:new Set([TREE,TREE-1,TREE+1,TREE-9,TREE+9]),links:[],got:{},known:{},ideas:[],won:false,t:0,log:[],pulses:[]};
+  S.grid[TREE-1]={f:"prim",g:1,tm:0,buf:[]};
+  say("J'ai soif de voir loin. Il me faudrait trois lentilles de rosée. Je ne sais pas encore comment on les fait… mais vous, peut-être ?");
+  note("Une Pousse primordiale nourrit l'arbre. Tout part d'elle.");
+}
+const $=id=>document.getElementById(id);
+const xy=i=>[i%N,Math.floor(i/N)];
+const adj=(i,j)=>{const[a,b]=xy(i),[c,d]=xy(j);return Math.abs(a-c)+Math.abs(b-d)===1;};
+const dist=(i,j)=>{const[a,b]=xy(i),[c,d]=xy(j);return Math.hypot(a-c,b-d);};
+function note(t){S.log.unshift(t);S.log=S.log.slice(0,5);}
+function say(t){S.say=t;}
+// ---------- dessins ----------
+let seedN=1; const rnd=()=>(seedN=seedN*16807%2147483647)/2147483647;
+const leaf=(x,y,r,len,col,w=.42)=>`<path d="M${x} ${y} q${len*w*Math.cos(r-1.2)} ${len*w*Math.sin(r-1.2)} ${len*Math.cos(r)} ${len*Math.sin(r)} q${-len*w*Math.cos(r+1.2-Math.PI)} ${-len*w*Math.sin(r+1.2-Math.PI)} ${-len*Math.cos(r)} ${-len*Math.sin(r)}z" fill="${col}"/>`;
+const prism=(x,y,w,h,c)=>`<path d="M${x-w/2} ${y} v${-h} l${w/2} ${-w*.6} l${w/2} ${w*.6} v${h}z" fill="${c}" stroke="#6b55b0" stroke-width="1.2"/><path d="M${x} ${y} v${-h-w*.6} l${w/2} ${w*.6} v${h}z" fill="#fff" opacity=".35"/>`;
+const cleaf=(x,y,r,len)=>{ const c=Math.cos(r),n=Math.sin(r),w=len*.28,tx=x+len*c,ty=y+len*n,ax=x+len*.45*c,ay=y+len*.45*n,m1=[ax-n*w,ay+c*w],m2=[ax+n*w,ay-c*w];
+  return `<path d="M${x} ${y} L${m1} L${tx} ${ty} L${m2}Z" fill="#cbb8f7" stroke="#7a62c4" stroke-width="1"/><path d="M${x} ${y} L${m1} L${tx} ${ty}Z" fill="#fff" opacity=".35"/><path d="M${x} ${y} L${tx} ${ty}" stroke="#fff" stroke-width="1" opacity=".7"/>`; };
+function mix(a,b,f){const p=s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16));const A=p(a),B=p(b);return "#"+A.map((v,k)=>Math.round(v+(B[k]-v)*f).toString(16).padStart(2,"0")).join("");}
+// une plante, pied en (0,0), hauteur ~60 ; st 0 primordiale, 1 et 2 métamorphose vers le milieu k
+function plantSVG(f,st,k,t,g=1){
+  let s="";
+  const sc=(.35+.65*g)*1.3;
+  if(f==="prim"){
+    const tint={q:"#a98be8",b:"#f08a3c",e:"#4a98e0",sou:"#7fd0cc",per:"#f4a6c6"}[k]||"#6fb35f", m=st/2.4, lc=mix("#6fb35f",tint,m), sw=Math.sin(t*1.3)*2;
+    s+=`<path d="M0 0 q${sw} -18 ${sw*.5} -36" stroke="#4f8a4a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if(k==="b"&&st>=2){ // feuilles en flammes
+      s+=`<path d="M-2 -14 c-16 -2 -20 -16 -12 -28 c0 8 6 10 10 4 z" fill="${lc}"/><path d="M2 -22 c16 -2 20 -16 12 -28 c0 8 -6 10 -10 4 z" fill="${mix(lc,"#ffd24a",.4)}"/>`;
+    } else if(k==="e"&&st>=2){
+      s+=`<ellipse cx="-12" cy="-16" rx="14" ry="5" fill="${lc}" transform="rotate(-12 -12 -16)"/><ellipse cx="12" cy="-26" rx="14" ry="5" fill="${lc}" transform="rotate(10 12 -26)"/>`;
+    } else if(k==="q"&&st>=2){
+      s+=cleaf(-1,-14,-2.6,20)+cleaf(1,-24,-.5,20);
+    } else { s+=leaf(-1,-14,-2.6,20,lc)+leaf(1,-24,-.5,20,mix(lc,"#ffffff",.15)); }
+    s+=`<circle cx="${sw*.5}" cy="-38" r="${4+st}" fill="${st?mix("#f2d45c",tint,.5):"#f2d45c"}"/>`;
+    if(st>=1){ // les premières marques
+      if(k==="q") s+=prism(-20,-18,5,8,"#cbb8f7")+prism(20,-30,5,10,"#cbb8f7")+(st>=2?prism(-8,0,8,14,"#b8a2f0")+prism(8,0,6,10,"#cbb8f7"):"");
+      if(k==="b") s+=`<circle cx="-18" cy="-20" r="2.5" fill="#ffb347"/><circle cx="17" cy="-30" r="2" fill="#ffd24a"/>`+(st>=2?`<ellipse cx="0" cy="-2" rx="16" ry="4" fill="#f08a3c" opacity=".5"/>`:"");
+      if(k==="sou") s+=`<circle cx="${sw*.5}" cy="${-44-st*3}" r="${3+st*3}" fill="#bff0ee" opacity=".75" stroke="#7fd0cc" stroke-width="1.2"/>`;
+      if(k==="per") s+=`<path d="M${sw*.5} -40 l-${4+st*3} -${5+st*3} a3 3 0 0 1 ${8+st*6} 0z" fill="#efc2d3"/>`;
+      if(k==="e") s+=`<path d="M-20 -16 q-3 5 0 6 q3 -1 0 -6" fill="#7cc4f0"/><path d="M19 -30 q-3 5 0 6 q3 -1 0 -6" fill="#7cc4f0"/>`+(st>=2?`<path d="M-14 -2 q14 -6 28 0" stroke="#7cc4f0" stroke-width="2" fill="none"/>`:"");
+    }
+  }
+  else if(f==="cri"){ const sw=Math.sin(t*1.2)*1.5; s+=`<path d="M0 0 C-3 -18 4 -34 ${sw} -52" stroke="#5f8a5a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`+leaf(-1,-5,-2.75,16,"#6fb35f")+cleaf(1,-15,-.55,22)+cleaf(-1,-25,-2.6,20)+cleaf(1,-36,-.75,15)+[-2,-1,0,1,2].map(n=>`<g transform="translate(${sw} -52) rotate(${n*24})">${prism(0,0,5,8+(2-Math.abs(n))*3,"#e2d6ff")}</g>`).join("")+`<circle cx="${sw}" cy="-70" r="${1.5+Math.sin(t*3)}" fill="#fff"/>`; }
+  else if(f==="geo"){ const sw=Math.sin(t)*6; s+=`<path d="M0 -4 C2 -30 20 -48 24 -34" stroke="#5f8a5a" stroke-width="3" fill="none" stroke-linecap="round"/>`+leaf(20,-44,-.3,10,"#7cc46a")+leaf(0,-2,-2.75,18,"#5d9a52")+leaf(0,-2,-.4,18,"#6fb35f")+leaf(0,-2,-2.0,15,"#7cc46a")+leaf(0,-2,-1.15,15,"#5d9a52")+`<g transform="translate(24 -34) rotate(${sw})"><path d="M0 0 v6" stroke="#5f8a5a" stroke-width="2"/><g transform="translate(0 17)"><ellipse rx="10" ry="12" fill="#8a7399"/><ellipse rx="6.5" ry="8.5" fill="#3a2d4f"/>${prism(-2.5,6,4,9,"#e6dcff")+prism(2.5,6,4,6,"#c6b2f5")}</g></g><text x="${30+Math.sin(t*2)*3}" y="${-30-(t*8%12)}" font-size="12" fill="#a98be8" opacity="${1-(t*8%12)/12}">♪</text>`; }
+  else if(f==="pyr"){ const fl=Math.sin(t*6), sw=Math.sin(t*1.1)*1.5; s+=`<path d="M0 0 C2 -16 -2 -32 ${sw} -46" stroke="#5a8a4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`+leaf(0,-8,-2.6,18,"#6fb35f")+leaf(0,-18,-.5,18,"#5d9a52")+leaf(0,-29,-2.4,14,"#7cc46a")+`<g transform="translate(${sw} -48)"><circle r="17" fill="#ffb347" opacity="${.22+.08*fl}"/>${[-72,-42,-14,14,42,72].map((a,n)=>`<path transform="rotate(${a}) scale(1 ${1+.06*Math.sin(t*6+n)})" d="M0 0 C-7 -6 -6 -15 0 -24 C1 -17 6 -15 3 -8 C7 -10 7 -4 0 0Z" fill="${n%2?"#f08a3c":"#e8452c"}"/>`).join("")}${[-25,0,25].map(a=>`<path transform="rotate(${a}) scale(.6)" d="M0 0 C-7 -6 -6 -15 0 -24 C1 -17 6 -15 3 -8 C7 -10 7 -4 0 0Z" fill="#ffd24a"/>`).join("")}<circle r="3" fill="#7a3a1a"/></g>`; }
+  else if(f==="bra"){ s+=`<path d="M0 -6 Q8 -30 3 -46" stroke="#6a8a5a" stroke-width="2.5" fill="none"/>`+[[5,-24],[6,-34],[3,-46]].map(([x,y],n)=>`<path d="M${x} ${y} q-4 2 -3 7 q3 2 6 0 q1 -5 -3 -7z" fill="#f08a3c" opacity="${.75+.25*Math.sin(t*3+n)}"/>`).join(""); for(let a=0;a<7;a++){const r=-Math.PI+.25+a*(Math.PI-.5)/6; s+=leaf(0,-2,r,21,"#8fae8a",.55)+`<circle cx="${21*Math.cos(r)}" cy="${-2+21*Math.sin(r)}" r="2.6" fill="#ff8a3c" opacity="${.55+.45*Math.sin(t*3+a)}"/>`;} for(let a=0;a<5;a++){const r=-Math.PI+.6+a*(Math.PI-1.2)/4; s+=leaf(0,-3,r,13,"#a9c6a2",.55)+`<circle cx="${13*Math.cos(r)}" cy="${-3+13*Math.sin(r)}" r="1.8" fill="#ffb347" opacity="${.5+.5*Math.sin(t*2.5+a)}"/>`;} s+=`<circle cx="0" cy="-6" r="3.5" fill="#ffb347" opacity=".8"/>`; }
+  else if(f==="ros"){ [[-10,-48],[-3,-58],[5,-52],[12,-42]].forEach(([x,y],n)=>{const sw=Math.sin(t*1.5+n)*2;s+=`<path d="M${x*.3} 0 Q${x} ${y/2} ${x+sw} ${y}" stroke="${n%2?"#5d9a52":"#6fb35f"}" stroke-width="3" fill="none"/>`; if(n===1) s+=`<rect x="${x+sw-3}" y="${y-2}" width="6" height="14" rx="3" fill="#8a5a35"/>`;}); s+=`<path d="M${-3+Math.sin(t*1.5+1)*2} -66 q-3 5 0 6 q3 -1 0 -6" fill="#7cc4f0"/>`; }
+  else if(f==="nen"){ s+=`<path d="M-26 -4 a26 9 0 1 0 52 0 a26 9 0 0 0 -24 -8 l-2 8 l-2 -8 a26 9 0 0 0 -24 8z" fill="#5d9a52"/><g transform="translate(4 -12)">${[0,1,2,3,4].map(n=>`<ellipse rx="4" ry="10" fill="${n%2?"#f4a6c6":"#f7c4d8"}" transform="rotate(${n*36-72}) translate(0 -7)"/>`).join("")}<circle r="4" fill="#ffd24a"/></g>`; }
+  else if(f==="sou"){ const b=10+Math.sin(t*2)*2; s+=`<path d="M0 0 q-10 -14 -4 -26 q4 -8 4 -14" stroke="#4f8a4a" stroke-width="4" fill="none"/>`+leaf(-4,-12,-2.7,16,"#6fb35f")+leaf(-2,-22,-.4,14,"#7cc46a")+`<circle cx="0" cy="${-44-b}" r="${b}" fill="#bff0ee" opacity=".7" stroke="#7fd0cc" stroke-width="1.5"/><circle cx="${-b*.35}" cy="${-44-b*1.35}" r="${b*.25}" fill="#fff" opacity=".9"/>`; }
+  else if(f==="per"){ s+=`<path d="M0 0 v-14" stroke="#4f8a4a" stroke-width="3"/>`+[0,1,2,3,4,5,6].map(n=>`<path d="M0 -16 l${-22+n*7.3} -18 a4 4 0 0 1 7 0z" fill="${n%2?"#f7d9e4":"#efc2d3"}"/>`).join("")+`<circle cx="0" cy="-24" r="7" fill="#fff" opacity=".9"/><circle cx="-2" cy="-26" r="2.5" fill="#f4c6e0"/>`; }
+  return `<g transform="scale(${sc})">${s}</g>`;
+}
+function treeSVG(t){
+  const lv=S.ideas.length+(S.won?1:0), r=48+lv*6, sw=Math.sin(t*.8)*2;
+  let s=`<ellipse cx="0" cy="6" rx="${r*.9}" ry="12" fill="#000" opacity=".12"/>`;
+  s+=`<path d="M-12 6 q4 -40 -2 -70 l14 0 q-6 30 -2 70z" fill="#8a5a35"/><path d="M-4 -40 q-20 -10 -30 -26" stroke="#8a5a35" stroke-width="6" fill="none"/><path d="M4 -48 q18 -8 26 -24" stroke="#8a5a35" stroke-width="6" fill="none"/>`;
+  [[-30,-80,r*.55],[28,-84,r*.55],[0,-110,r*.62],[-14,-64,r*.45],[16,-66,r*.45]].forEach(([x,y,rr],n)=>{s+=`<circle cx="${x+sw*(n%2?1:-1)}" cy="${y}" r="${rr}" fill="${n%2?"#5d9a52":"#4f8a4a"}"/><circle cx="${x-rr*.3+sw}" cy="${y-rr*.3}" r="${rr*.5}" fill="#7cc46a" opacity=".5"/>`;});
+  if(S.ideas.includes("sou")) s+=`<circle cx="-30" cy="-92" r="7" fill="#bff0ee" opacity=".85"/>`;
+  if(S.ideas.includes("per")) s+=`<circle cx="26" cy="-100" r="6" fill="#f4c6e0"/>`;
+  if(S.won) for(let n=0;n<14;n++){const a=n*2.4,d=20+n*4; s+=`<circle cx="${Math.cos(a)*d}" cy="${-95+Math.sin(a)*d*.6}" r="4" fill="#f7c4d8"/><circle cx="${Math.cos(a)*d}" cy="${-95+Math.sin(a)*d*.6}" r="1.6" fill="#ffd24a"/>`;}
+  return s;
+}
+function iconSVG(it,x,y,r){ const c=IT[it].c; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`+(it==="lentille"?`<circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="#fff"/>`:it==="verre"?`<path d="M${x-r*.4} ${y+r*.4} l${r*.8} ${-r*.8}" stroke="#fff" stroke-width="2"/>`:""); }
+function terrainSVG(i){
+  const [x,y]=xy(i), X=x*100, Y=y*100, k=TER[i]; seedN=i*97+13; let s="";
+  const base={".":"var(--soil)",q:"#ddd2f5",b:"#4a3a36",e:"#9fcdee",r:"#bdb5a6"}[k];
+  s+=`<rect x="${X+3}" y="${Y+3}" width="94" height="94" rx="16" fill="${base}"/>`;
+  if(k==="q") for(let n=0;n<4;n++) s+=`<g transform="translate(${X+15+rnd()*70} ${Y+30+rnd()*60})" opacity=".7">${prism(0,0,7,8+rnd()*10,"#c6b2f5")}</g>`;
+  if(k==="b") for(let n=0;n<3;n++){const a=X+15+rnd()*60,b=Y+20+rnd()*60; s+=`<path d="M${a} ${b} l${10+rnd()*10} ${4+rnd()*8} l${6} ${-8}" stroke="#f08a3c" stroke-width="2.5" fill="none" opacity=".8"/>`;}
+  if(k==="e") for(let n=0;n<3;n++){const a=X+15+rnd()*55,b=Y+25+n*25; s+=`<path d="M${a} ${b} q6 -5 12 0 q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`;}
+  if(k==="r") s+=`<path d="M${X+20} ${Y+80} l15 -40 l25 -10 l20 30 l0 20z" fill="#9b9384"/><path d="M${X+35} ${Y+40} l25 -10 l20 30" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`;
+  return s;
+}
+function linkPath(L){ const [ax,ay]=xy(L.a),[bx,by]=xy(L.b), x1=ax*100+50,y1=ay*100+55,x2=bx*100+50,y2=by*100+55, mx=(x1+x2)/2+(y2-y1)*.18, my=(y1+y2)/2-(x2-x1)*.18; return {d:`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`,p:f=>[(1-f)*(1-f)*x1+2*(1-f)*f*mx+f*f*x2,(1-f)*(1-f)*y1+2*(1-f)*f*my+f*f*y2]}; }
+function draw(){
+  const t=performance.now()/1000; let s="";
+  for(let i=0;i<N*N;i++) s+=terrainSVG(i);
+  // racines : des veines entre cases voisines
+  S.root.forEach(i=>{ const [x,y]=xy(i); s+=`<circle cx="${x*100+50}" cy="${y*100+60}" r="7" fill="var(--root)" opacity=".55"/>`;
+    [1,N].forEach(d=>{ const j=i+d; if(S.root.has(j)&&adj(i,j)){ const [u,v]=xy(j); s+=`<path d="M${x*100+50} ${y*100+60} Q${(x+u)*50+50+(d===1?0:9)} ${(y+v)*50+60+(d===1?9:0)} ${u*100+50} ${v*100+60}" stroke="var(--root)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>`; } }); });
+  // sève qui file vers l'arbre
+  S.pulses.forEach(p=>{ const [x,y]=xy(p.i),[u,v]=xy(TREE), f=p.f; s+=`<circle cx="${(x+(u-x)*f)*100+50}" cy="${(y+(v-y)*f)*100+60}" r="6" fill="${IT.seve.c}" opacity="${1-f*.5}"/>`; });
+  if(mode==="racine") for(let i=0;i<N*N;i++) if(canRoot(i)){ const [x,y]=xy(i); s+=`<rect x="${x*100+8}" y="${y*100+8}" width="84" height="84" rx="14" fill="none" stroke="var(--root)" stroke-width="3" stroke-dasharray="8 6"/>`; }
+  // lianes et ruisseaux
+  S.links.forEach(L=>{ const P=linkPath(L), liq=IT[L.it]&&IT[L.it].liq;
+    s+=liq?`<path d="${P.d}" stroke="#4a98e0" stroke-width="10" fill="none" opacity=".45" stroke-linecap="round"/><path d="${P.d}" stroke="#bfe3f7" stroke-width="3" fill="none" stroke-dasharray="10 14" stroke-dashoffset="${-t*30}"/>`
+      :`<path d="${P.d}" stroke="#4f8a4a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="${P.d}" stroke="#7cc46a" stroke-width="2" fill="none" stroke-dasharray="2 18"/>`;
+    for(let f=.2;f<.9;f+=.25){ const [x,y]=P.p(f); if(!liq) s+=leaf(x,y,-1+f*3,10,"#6fb35f"); }
+    L.items.forEach(m=>{ const [x,y]=P.p(m.p); s+=iconSVG(m.it,x,y,9); }); });
+  // l'arbre et les plantes
+  const [tx,ty]=xy(TREE); s+=`<g transform="translate(${tx*100+50} ${ty*100+88})"><g transform="scale(1.45)">${treeSVG(t)}</g></g>`;
+  S.grid.forEach((c,i)=>{ if(!c) return; const [x,y]=xy(i), k=TER[i];
+    s+=`<g transform="translate(${x*100+50} ${y*100+86})">${plantSVG(c.f,c.acc?c.acc.st:0,c.acc?(c.acc.to||k):null,t+i,c.g)}</g>`;
+    if(c.acc&&!c.choice){ const f=c.acc.t/stageDur(c), R=13, cx=x*100+82, cy=y*100+18, a=-Math.PI/2+f*Math.PI*2;
+      s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--card)" opacity=".9"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="4"/><path d="M${cx} ${cy-R} A${R} ${R} 0 ${f>.5?1:0} 1 ${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)}" stroke="${IT[c.acc.to?SP[c.acc.to].out:{q:"quartz",b:"chaleur",e:"eau"}[k]].c}" stroke-width="4" fill="none" stroke-linecap="round"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${c.acc.st+1}</text>`; }
+    if(c.choice) s+=`<circle cx="${x*100+82}" cy="${y*100+18}" r="${13+Math.sin(t*4)*2}" fill="var(--rose)"/><text x="${x*100+82}" y="${y*100+24}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">!</text>`;
+    if(c.buf&&c.buf.length&&!c.acc) s+=iconSVG(c.buf[0],x*100+18,y*100+18,8)+(c.buf.length>1?`<text x="${x*100+30}" y="${y*100+24}" font-size="14" font-weight="700" fill="var(--ink)">${c.buf.length}</text>`:"");
+    if(c.in&&!SP[c.f].asm) Object.keys(c.in).filter(it=>c.in[it]>0).forEach((it,n)=>{ s+=iconSVG(it,x*100+16,y*100+48+n*20,7); });
+    const need=SP[c.f].asm||(c.acc&&c.acc.to?SP[c.acc.to].asm:null); if(need) need.forEach((it,n)=>{ s+=`<g opacity="${(c.in||{})[it]?1:.3}">${iconSVG(it,x*100+16,y*100+48+n*20,7)}</g>`; }); });
+  if(linkFrom!=null){ const [x,y]=xy(linkFrom); s+=`<rect x="${x*100+4}" y="${y*100+4}" width="92" height="92" rx="16" fill="none" stroke="var(--rose)" stroke-width="5"/>`; }
+  if(sel!=null&&linkFrom==null){ const [x,y]=xy(sel); s+=`<rect x="${x*100+4}" y="${y*100+4}" width="92" height="92" rx="16" fill="none" stroke="var(--sap)" stroke-width="3"/>`; }
+  $("board").innerHTML=s;
+}
+// ---------- règles ----------
+const canRoot=i=>!S.root.has(i)&&TER[i]!=="r"&&[...S.root].some(j=>adj(i,j));
+function plantAt(i){
+  const c=S.grid[i], k=TER[i], sp=SP[seed];
+  if(i===TREE||c) return "Cette case est occupée.";
+  if(!S.root.has(i)) return "Rien ne pousse hors des racines de l'arbre : étendez-les d'abord.";
+  if(k==="r") return "Un rocher. Même la Pousse primordiale a ses limites.";
+  if(S.seve<sp.cost) return `Il faut ${sp.cost} sève.`;
+  S.seve-=sp.cost; const n={f:seed,g:0,tm:0,buf:[]};
+  if(k!==".") { n.acc={st:0,t:0,k}; note(`Une pousse s'installe sur ${TLE[k]}. Elle va s'y transformer.`); } else n.in={};
+  S.grid[i]=n; sel=i; return "";
+}
+function linkTo(a,b){
+  const A=S.grid[a]; if(!A) return "Il faut partir d'une plante.";
+  const it=SP[A.f].out||(A.acc?(A.acc.to?SP[A.acc.to].out:{q:"quartz",b:"chaleur",e:"eau"}[TER[a]]):null);
+  if(!it) return "Une pousse sur la terre donne de la sève, et la sève passe par les racines, sans liaison.";
+  if(a===b) return "";
+  const B=S.grid[b];
+  const asmTo=B&&(SP[B.f].asm?SP[B.f].asm:(B.acc&&B.acc.to?SP[B.acc.to].asm:null));
+  if(b!==TREE&&!(asmTo&&asmTo.includes(it))&&!(B&&B.f==="prim"&&!B.acc&&B.in)) return `Là, personne n'a besoin ${IT[it].de}. Reliez à l'arbre, à une pousse sur la terre, ou à une plante qui en fait quelque chose.`;
+  const cost=Math.max(2,Math.round(dist(a,b)));
+  if(S.seve<cost) return `Cette liaison coûte ${cost} sève.`;
+  S.seve-=cost; S.links=S.links.filter(L=>L.a!==a); S.links.push({a,b,it,items:[],len:dist(a,b)});
+  note(`${IT[it].liq?"Un ruisseau emporte":"Une liane porte"} ${IT[it].le} vers ${b===TREE?"l'arbre":"la "+SP[B.f].n.toLowerCase()}.`);
+  return "";
+}
+function treeGets(it){
+  S.got[it]=(S.got[it]||0)+1; S.seve+=1;
+  const idea=(id,a,b,txt)=>{ if(!S.ideas.includes(id)&&S.got[a]&&S.got[b]){ S.ideas.push(id); say(txt); note(`L'arbre a rêvé d'une plante : la ${SP[id].n}.`);  hintN=0; } };
+  idea("sou","quartz","chaleur","Oh… le quartz et la chaleur se sont touchés dans mes racines. Je rêve d'une plante qui soufflerait du verre. Une pousse qui goûterait aux deux le deviendrait, j'en suis sûr.");
+  idea("per","verre","eau","Du verre, et de l'eau… si l'on polissait l'un dans l'autre ? Donnez-les à goûter à une pousse : elle deviendra Perleuse.");
+  if(it==="lentille"&&S.got.lentille>=3&&!S.won){ S.won=true; say("Je vois ! Je vois jusqu'aux montagnes, et même un escargot qui me fait coucou. Merci. Je fleuris, c'est plus fort que moi."); note("Le besoin de l'arbre est comblé : il fleurit."); }
+}
+function accept(i,it){
+  if(i===TREE){ treeGets(it); return true; }
+  const c=S.grid[i]; if(!c||!c.in) return false; const need=SP[c.f].asm||(c.acc&&c.acc.to?SP[c.acc.to].asm:null);
+  if(need&&!need.includes(it)) return false; if((c.in[it]||0)>=3) return false; c.in[it]=(c.in[it]||0)+1; return true;
+}
+function tick(dt){
+  S.t+=dt;
+  S.pulses.forEach(p=>p.f+=dt/1.2); S.pulses=S.pulses.filter(p=>{ if(p.f>=1){ S.seve+=1; return false; } return true; });
+  S.grid.forEach((c,i)=>{ if(!c) return; const sp=SP[c.f], k=TER[i];
+    if(c.g<1){ c.g=Math.min(1,c.g+dt/3); return; }
+    if(c.acc){ if(c.choice) return; c.acc.t+=dt; if(c.acc.t>=stageDur(c)){ c.acc.t=0; c.acc.st++;
+        if(c.acc.st===1) note(c.acc.to?`La pousse goûte ${IT[SP[c.acc.to].asm[0]].le} et ${IT[SP[c.acc.to].asm[1]].le} : elle change.`:`La pousse sur ${TLE[k]} change : premières marques.`);
+        if(c.acc.st>=2){ c.acc.st=2;
+          if(c.acc.to){ c.f=c.acc.to; c.acc=null; c.tm=0; c.buf=[]; note(`La pousse est devenue ${SP[c.f].n}.`); }
+          else { c.choice=true; note("La métamorphose s'achève : choisissez sa forme."); if(modalFor==null) openChoice(i); } } } return; }
+    if(c.f==="prim"){ c.tm+=dt; if(c.tm>=3){ c.tm=0; S.pulses.push({i,f:0}); }
+      const to=S.ideas.find(id=>SP[id].asm.every(it=>c.in&&c.in[it]>0)); if(to){ c.acc={st:0,t:0,to}; note(`Une pousse a goûté à tout ce qu'il faut : elle devient ${SP[to].n}.`); }
+      return; }
+    if(sp.asm){ if(sp.asm.every(it=>c.in[it]>0)&&c.buf.length<3){ c.tm+=dt; if(c.tm>=sp.per){ c.tm=0; sp.asm.forEach(it=>c.in[it]--); c.buf.push(sp.out); } } }
+    else { if(c.buf.length<3){ c.tm+=dt; if(c.tm>=sp.per){ c.tm=0; c.buf.push(sp.out); } } if(sp.sap){ c.st2=(c.st2||0)+dt; if(c.st2>=6){ c.st2=0; S.pulses.push({i,f:0}); } } }
+  });
+  S.links.forEach(L=>{ const src=S.grid[L.a]; if(!src){ L.dead=1; return; }
+    for(let n=0;n<L.items.length;n++){ const m=L.items[n], lim=n?L.items[n-1].p-.6/L.len:1; m.p=Math.min(lim,m.p+dt/L.len,1); }
+    if(L.items.length&&L.items[0].p>=1&&accept(L.b,L.items[0].it)) L.items.shift();
+    if(src.buf.length&&src.buf[0]===L.it&&(!L.items.length||L.items[L.items.length-1].p>.6/L.len)) L.items.push({it:src.buf.shift(),p:0}); });
+  S.links=S.links.filter(L=>!L.dead);
+}
+// ---------- interface ----------
+function openChoice(i){
+  const k=TER[i], [A,B]=PAIR[k]; modalFor=i;
+  $("mcard").innerHTML=`<h2>La métamorphose s'achève</h2><p>La pousse ne ressemble plus à sa mère. Quelle forme prendra-t-elle ? L'autre reste possible sur ${TAUT[k]}.</p><div class="forms">${[A,B].map(f=>`<button data-f="${f}"><svg viewBox="-50 -95 100 105">${plantSVG(f,0,null,1)}</svg><b>${SP[f].n}</b><span>${SP[f].d}</span></button>`).join("")}</div>`;
+  $("modal").hidden=false;
+}
+$("mcard").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; const c=S.grid[modalFor], f=b.dataset.f;
+  S.known[TER[modalFor]]=f; c.f=f; c.acc=null; c.choice=false; c.tm=0; c.g=.6;
+  note(`Naissance d'une ${SP[f].n}. La prochaine pousse sur ${TUN[TER[modalFor]]} se transformera deux fois plus vite.`); $("modal").hidden=true; sel=modalFor; modalFor=null;
+  const next=S.grid.findIndex(c=>c&&c.choice); if(next>=0) openChoice(next); ui(); });
+function hints(){
+  const has=k=>!!S.known[k]||S.grid.some((c,i)=>c&&SP[c.f].k===k), works=f=>S.grid.some(c=>c&&c.f===f), toTree=it=>S.links.some(L=>L.it===it&&L.b===TREE);
+  if(S.won) return ["Je suis comblé. Vous pouvez continuer à jardiner, simplement pour le plaisir."];
+  if(!has("q")&&!has("b")) return ["Je ne fabrique rien moi-même : je grandis. Pour savoir ce qui m'aiderait, il faudrait que mes racines touchent autre chose que de la terre.","Au nord-ouest, je sens un filon de quartz. Étendez mes racines jusque-là, case par case.","Plantez une pousse sur le filon : au contact du quartz, elle se transformera en deux temps, puis vous choisirez sa forme."];
+  if(!(has("q")&&has("b"))) return ["Une seule matière, c'est un peu triste. À l'est, une pierre de braise chauffe mes racines.","Étendez mes racines vers la braise et plantez-y une pousse, comme pour le quartz."];
+  if(!S.ideas.includes("sou")) return ["Je n'imagine bien que ce que je touche. Apportez-moi du quartz et de la chaleur.","Choisissez Relier, touchez la plante qui fait du quartz, puis touchez-moi. Pareil pour la chaleur."];
+  if(!works("sou")) return ["Plantez une pousse sur de la terre simple, dans mes racines, et faites-lui goûter le quartz et la chaleur.","Reliez le quartz à cette pousse, puis la chaleur. Une plante n'a qu'une liaison de sortie : la nouvelle remplace celle qui venait vers moi."];
+  if(!S.got.verre) return ["La Souffleuse a besoin de ses deux matières. Reliez-la à moi : je veux voir ce verre."];
+  if(!S.ideas.includes("per")) return ["Le verre est beau, mais sec. La mare, au sud-ouest…","Une pousse sur la mare deviendra une plante d'eau. Amenez-moi son eau : un ruisseau se formera tout seul, l'eau ne voyage pas en liane."];
+  if(!works("per")) return ["Une autre pousse sur la terre, qui goûterait au verre et à l'eau…","Reliez la Souffleuse à une pousse sur la terre, puis la plante d'eau à la même pousse."];
+  return ["La Perleuse a besoin de verre et d'eau. Reliez-la à moi.",`Il me manque encore ${3-(S.got.lentille||0)} lentille${3-(S.got.lentille||0)>1?"s":""} de rosée.`];
+}
+$("ask").onclick=()=>{ const h=hints(); say(h[Math.min(hintN,h.length-1)]); hintN++; ui(); };
+$("tools").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; mode=b.dataset.m; linkFrom=null; ui(); });
+$("speed").onclick=()=>{ speed=speed===1?4:1; ui(); };
+$("reset").onclick=()=>{ fresh(); mode="voir"; sel=null; linkFrom=null; hintN=0; ui(); };
+let flash="";
+$("board").addEventListener("click",e=>{
+  const r=$("board").getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*N), y=Math.floor((e.clientY-r.top)/r.height*N);
+  if(x<0||y<0||x>=N||y>=N) return; const i=y*N+x; flash="";
+  if(mode==="racine"){ if(canRoot(i)){ if(S.seve>=3){ S.seve-=3; S.root.add(i); } else flash="Il faut 3 sève pour une racine."; } else flash=S.root.has(i)?"Les racines sont déjà là.":TER[i]==="r"?"Les racines contournent le rocher.":"Une racine part d'une case déjà enracinée, à côté."; }
+  else if(mode==="planter"){ flash=plantAt(i); }
+  else if(mode==="relier"){ if(linkFrom==null){ if(S.grid[i]){ const err=linkTo(i,i); if(err) flash=err; else { linkFrom=i; flash="Touchez maintenant la destination : l'arbre, ou une plante qui assemble."; } } else flash="Une liaison part d'une plante."; }
+    else { flash=linkTo(linkFrom,i); linkFrom=null; } }
+  sel=i; const c=S.grid[i]; if(c&&c.choice&&modalFor==null) openChoice(i); ui(); });
+function info(){
+  if(sel==null) return `<h2>Fiche</h2><p>Touchez une plante, un filon ou l'arbre.</p>`;
+  if(sel===TREE){ const g=Object.entries(S.got).map(([k,v])=>`${IT[k].n} ×${v}`).join(", ")||"rien encore"; return `<h2>L'Arbre-monde</h2><p>Il grandit de ce qu'on lui apporte et imagine des plantes quand deux matières se rencontrent en lui.</p><p>Reçu : ${g}.</p>`; }
+  const c=S.grid[sel], k=TER[sel];
+  if(!c) return `<h2>${TNAME[k][0].toUpperCase()+TNAME[k].slice(1)}</h2><p>${S.root.has(sel)?"Les racines de l'arbre sont là : on peut y planter.":"Hors des racines : rien n'y pousse encore."}</p>`;
+  const sp=SP[c.f]; let s=`<h2>${c.acc?"Pousse en métamorphose":sp.n}</h2><p>${c.acc?(c.acc.to?`Elle devient ${SP[c.acc.to].n}. Temps ${c.acc.st+1} sur 2.`:`Elle s'habitue ${TAU[k]}. ${c.choice?"Sa métamorphose est finie.":`Temps ${c.acc.st+1} sur 2, puis vous choisirez sa forme${S.known[k]?" (forme connue : deux fois plus vite)":""}.`}`):sp.d}</p>`;
+  if(c.acc&&!c.choice){ const left=stageDur(c)-c.acc.t+(c.acc.st?0:STAGE[1]*stageDur(c)/STAGE[0]); s+=`<div class="bar"><i style="width:${Math.round(100*(c.acc.st+c.acc.t/stageDur(c))/2)}%"></i></div><p class="hint">Encore ${Math.ceil(left)} s.</p>`; }
+  if(c.f==="prim"&&!c.acc&&c.in){ const got=Object.keys(c.in).filter(it=>c.in[it]>0); s+=`<p>${got.length?`Elle goûte : ${got.map(it=>IT[it].n).join(", ")}.${S.ideas.length?"":" Elle ne sait pas encore quoi en faire : l'arbre non plus."}`:"Reliez-lui des ressources : elle pourrait devenir ce dont l'arbre rêve."}</p>`; }
+  if(c.choice) s+=`<p><b>Elle attend votre choix</b> : touchez-la.</p>`;
+  if(sp.asm) s+=`<p>Reçoit : ${sp.asm.map(it=>`${IT[it].n} ${(c.in||{})[it]||0}/3`).join(" · ")}</p>`;
+  const L=S.links.find(L=>L.a===sel); if(sp.out&&!c.acc) s+=`<p>${L?`Envoie ${IT[sp.out].son} vers ${L.b===TREE?"l'arbre":"la "+SP[S.grid[L.b].f].n.toLowerCase()}.`:`${IT[sp.out].son[0].toUpperCase()+IT[sp.out].son.slice(1)} attend une liaison (Relier).`}</p>`;
+  return s;
+}
+function ui(){
+  document.querySelectorAll("#tools [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  $("modehint").textContent=flash||{voir:"Touchez une case pour l'observer.",racine:"Touchez une case pointillée, à côté des racines : 3 sève.",planter:"Touchez une case dans les racines : une pousse primordiale (4 sève). Sur un filon, une pierre ou une mare, elle se transformera.",relier:linkFrom==null?"Touchez la plante qui envoie.":"Touchez la destination."}[mode];
+  $("speech").textContent="« "+S.say+" »"; $("speech").classList.toggle("win",S.won);
+  $("need").innerHTML=`<svg viewBox="-20 -20 40 40">${iconSVG("lentille",0,0,14)}</svg><div><b>Besoin : 3 lentilles de rosée</b><br><span class="hint">Reçues : ${Math.min(3,S.got.lentille||0)} / 3</span></div>`;
+  $("info").innerHTML=info(); $("log").innerHTML=S.log.map(l=>`<li>${l}</li>`).join("");
+  $("speed").textContent=`Vitesse ×${speed}`; $("seve").textContent=`💧 ${Math.floor(S.seve)} sève`;
+}
+fresh(); ui();
+let last=performance.now(), acc=0;
+function loop(now){ const dt=Math.min(.25,(now-last)/1000); last=now; tick(dt*speed); draw(); acc+=dt; if(acc>.25){ acc=0; const keep=flash; ui(); flash=keep; } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+}
+</script>

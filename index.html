@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Le Jardin vivant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="bar" id="top">
+  <div id="title" title="La sève de l'arbre : elle monte quand on le nourrit, et fait pousser tout ce que vous lancez.">🌱 <span id="ttl">Sève</span> <span id="sapbar"><i id="sapf"></i></span> <span id="wx"></span></div>
+  <div id="tools">
+    <button id="bMap" title="Afficher ou masquer la mini-carte">🗺️</button>
+    <button id="bFit" title="Recentrer la carte">⤢</button>
+    <button id="bFlux" title="Vue des flux : le réseau en lumière, puis le jardin seul">〰️</button>
+    <button id="bLab" title="L'Arbre-monde : son désir, ses conseils, ses rêves">🌳 <span class="lb">Arbre</span></button>
+    <button id="bMenu" title="Réglages : son, sauvegarde, nouvelle partie">☰</button>
+  </div>
+</div>
+<button id="order" title="Le désir de l'arbre"></button>
+<button id="exp" title="Expédition de l'escargot" hidden></button>
+<div id="spdbar" title="Vitesse du jeu"><button data-k="1" title="Vitesse normale">▶</button><button data-k="3" title="Trois fois plus vite">▶▶</button><button data-k="10" title="Dix fois plus vite">⚡</button></div>
+<div id="toast"></div>
+<div class="bar" id="tray"></div>
+<div id="actions"></div>
+<canvas id="mini" width="160" height="160" title="Mini-carte : touchez pour vous y rendre"></canvas>
+<div class="bar" id="foot"><span id="quip"></span></div>
+
+<div id="modal"><div id="card"></div></div>
+
+<!-- Scripts classiques (pas de modules ES, pour que le jeu s'ouvre d'un double-clic), qui partagent la même portée.
+     L'ordre compte : un fichier n'utilise au chargement que ce que les précédents ont défini. -->
+<!-- les fiches : des données, sans logique -->
+<script src="src/plantes/especes.js"></script>
+<script src="src/plantes/assembleuses.js"></script>
+<script src="src/regles/matieres.js"></script>
+<script src="src/regles/reglages.js"></script>
+<script src="src/regles/desirs.js"></script>
+<script src="src/monde/terrains.js"></script>
+<script src="src/interface/paroles.js"></script>
+<!-- le monde : la carte et la partie -->
+<script src="src/monde/carte.js"></script>
+<script src="src/monde/partie.js"></script>
+<!-- le son -->
+<script src="src/son/musique.js"></script>
+<!-- le dessin : il lit l'état du jeu sans jamais le changer -->
+<script src="src/dessin/icones.js"></script>
+<script src="src/dessin/ecran.js"></script>
+<script src="src/dessin/carte.js"></script>
+<script src="src/dessin/plantes.js"></script>
+<script src="src/dessin/lianes.js"></script>
+<script src="src/dessin/arbre.js"></script>
+<script src="src/dessin/flux.js"></script>
+<script src="src/dessin/vignettes.js"></script>
+<!-- les règles : la simulation, testée dans tests/ -->
+<script src="src/regles/jardin.js"></script>
+<script src="src/regles/recoltes.js"></script>
+<script src="src/regles/escargot.js"></script>
+<script src="src/regles/liaisons.js"></script>
+<script src="src/regles/reprise.js"></script>
+<script src="src/regles/milieu.js"></script>
+<script src="src/regles/mycelium.js"></script>
+<script src="src/regles/flux.js"></script>
+<script src="src/regles/foyers.js"></script>
+<script src="src/regles/pousses.js"></script>
+<script src="src/regles/arbre.js"></script>
+<!-- l'interface -->
+<script src="src/interface/gestes.js"></script>
+<script src="src/interface/barre.js"></script>
+<script src="src/interface/minicarte.js"></script>
+<script src="src/interface/sauvegarde.js"></script>
+<script src="src/interface/fenetres.js"></script>
+<script src="src/interface/arbre.js"></script>
+<!-- la boucle et le démarrage -->
+<script src="src/main.js"></script>
+</body>
+</html>

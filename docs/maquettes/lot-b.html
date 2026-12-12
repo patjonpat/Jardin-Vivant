@@ -1,0 +1,198 @@
+<title>Banc d'essai du lot B</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un carnet de botaniste, calme
+   IDEA les planches d'un herbier vivant : chaque prototype est une planche qu'on regarde vivre
+   PICTURE trois scènes peintes au canvas, dans le style du jeu, jour ou nuit
+   COLOUR papier #efe4cf, encre sépia #3b2a1c, vert feuille #4f8a44, braise #d9542b ; nuit #11142a et néons
+   TYPE EB Garamond partout, comme les textes du jeu
+   LAYOUT titre court, puis une planche par bande : scène large, réglages et notes dessous (téléphone : empilé) */
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#16130f);--ink:light-dark(#3b2a1c,#efe4cf);--soft:light-dark(#7a6450,#bba98f);--card:light-dark(#f8f1e2,#211c16);--line:light-dark(#d8c7a6,#3d3428);--acc:#d9542b;--leaf:#4f8a44}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header.band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+header p{margin:.4em 0 0;color:var(--soft);max-width:60ch}
+.sky{display:flex;gap:6px}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 28px;border-top:1px solid var(--line)}
+h2{font-size:28px;line-height:1.1;margin:0 0 .3em;font-weight:600}
+.fig{position:relative;height:clamp(280px,38vw,380px);border-radius:14px;overflow:hidden;background:#e8dcc0}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.notes p{margin:0 0 .6em}
+.notes ul{margin:.2em 0 .8em;padding-left:1.1em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:.4em 0 .8em}
+label{display:flex;gap:10px;align-items:center;font-size:16px}
+input[type=range]{width:min(220px,60vw);accent-color:var(--acc)}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
+.ask b{display:block}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band">
+  <div>
+    <h1>Banc d'essai du lot B</h1>
+    <p>Trois prototypes isolés, dessinés dans le style du jeu, à valider avant toute intégration. Rien ici ne touche à votre partie.</p>
+  </div>
+  <div class="sky" role="group" aria-label="Moment de la journée">
+    <button id="day" aria-pressed="true">Jour</button><button id="night" aria-pressed="false">Nuit</button>
+  </div>
+</header>
+
+<section class="band" id="p1">
+  <div class="fig"><canvas id="c1"></canvas></div>
+  <div class="notes">
+    <h2>La Pyrolle et sa chaleur</h2>
+    <p>Une plante dressée de la grammaire botanique (tige tortueuse, feuilles épaisses), avec son élément signature : une fleur-braise qui respire lentement.</p>
+    <p>Sa chaleur n'a pas de cercle : les voisines se penchent vers elle, ouvrent leurs feuilles et prennent une teinte plus chaude, d'autant moins qu'elles sont loin. Le sol tiédit sans bord. La nuit, un halo.</p>
+    <div class="ctl"><button id="pyr" aria-pressed="true">Pyrolle plantée</button><span style="color:var(--soft);font-size:15px">Passez sur elle : ses voisines frémissent.</span></div>
+    <p class="ask"><b>À regarder</b>Les voisines lisent-elles la chaleur sans légende ? Effet réel prévu : une pousse réchauffée se transforme plus vite, et peut prendre une forme chaude.</p>
+  </div>
+</section>
+
+<section class="band" id="p2">
+  <div class="fig"><canvas id="c2"></canvas></div>
+  <div class="notes">
+    <h2>Le bulbe d'argile</h2>
+    <p>Une réserve vivante, spécialisée dans une matière. On lit ce qu'il garde à son volume : petit et plissé quand il est vide, gonflé à mesure qu'il se remplit, et une pulsation lente quand il est plein. Quand il rend, il se contracte doucement.</p>
+    <div class="ctl"><label>Rempli <input id="fill" type="range" min="0" max="100" value="55"></label><button id="give">Rendre</button></div>
+    <p class="ask"><b>À regarder</b>Les quatre états (vide, à moitié, plein, en train de rendre) se distinguent-ils d'un coup d'œil ? Le détail (12 sur 20) resterait au survol.</p>
+  </div>
+</section>
+
+<section class="band" id="p3">
+  <div class="fig"><canvas id="c3"></canvas></div>
+  <div class="notes">
+    <h2>Racines, lianes, mycélium</h2>
+    <ul>
+      <li><b>Racine</b> (sépia, sous le sol) : la sève monte vers l'arbre en pulsations dorées.</li>
+      <li><b>Liane</b> (verte, tressée, au-dessus) : elle porte ce que vous avez décidé, de nœud en nœud.</li>
+      <li><b>Mycélium</b> (filaments pâles, nodules) : il longe la racine puis s'en écarte, et comble un petit manque d'une plante voisine.</li>
+    </ul>
+    <div class="ctl"><button id="swap">Un échange</button><label>Cadence <input id="rate" type="range" min="1" max="3" step="1" value="1"></label><span id="rateTxt" style="font-size:15px;color:var(--soft)"></span></div>
+    <p class="ask"><b>À regarder</b>Les trois réseaux se distinguent-ils ? La Lumifleur (à gauche) n'a pas de liane ; la Souffleuse (à droite) a un bourgeon vide, que le mycélium remplit.</p>
+  </div>
+</section>
+
+<script>
+{
+const T0=performance.now(); let night=false, pyr=true, hoverPyr=0, fillT=.55, fill=.55, giving=0, swaps=[], rateK=1;
+const hash=i=>{ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)), rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`, hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const scenes=[];
+function scene(id,draw){ const cv=document.getElementById(id), ctx=cv.getContext("2d"), S={cv,ctx,W:0,H:0,draw};
+  const fit=()=>{ const r=cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); S.W=r.width; S.H=r.height; cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); };
+  const ro=new ResizeObserver(fit); ro.observe(cv); fit(); scenes.push(S); return S; }
+// le sol du jeu : papier le jour, nuit étoilée et quadrillage néon
+function ground(S,cell){ const {ctx,W,H}=S;
+  ctx.fillStyle=night?"#11142a":"#e9dcc0"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=night?"rgba(80,240,255,.06)":"rgba(120,90,50,.035)"; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=0;x<W;x+=cell){ ctx.moveTo(x,0); ctx.lineTo(x,H); } for(let y=0;y<H;y+=cell){ ctx.moveTo(0,y); ctx.lineTo(W,y); } ctx.stroke();
+  if(!night){ for(let k=0;k<260;k++){ ctx.fillStyle=k%2?"rgba(120,90,50,.06)":"rgba(255,255,255,.12)"; ctx.fillRect(hash(k)*W,hash(k+99)*H,1.5,1.5); } } }
+function glow(ctx,x,y,r,col,a){ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(${col},${a})`); g.addColorStop(1,`rgba(${col},0)`); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2); }
+function leaf(ctx,x,y,a,len,col,w=.36){ const c=Math.cos(a),s=Math.sin(a),nx=-s*len*w,ny=c*len*w; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+c*len*.5+nx,y+s*len*.5+ny,x+c*len,y+s*len); ctx.quadraticCurveTo(x+c*len*.5-nx,y+s*len*.5-ny,x,y); ctx.fill(); }
+function soil(ctx,x,y,r){ ctx.fillStyle=night?"#2a1f1c":"#7a5638"; ctx.beginPath(); ctx.ellipse(x,y,r,r*.28,0,0,7); ctx.fill(); }
+
+// ---------- grammaire botanique : une plante dressée, paramétrée ----------
+// P : {h, stem:[couleur,épaisseur,tortuosité], leaves:[n, longueur, épaisseur, couleur], tip: couleur des pointes, sway}
+function upright(ctx,x,y,u,t,P,lean=0,open=1,warm=0){
+  const h=P.h*u, sw=Math.sin(t*P.sway+x*.01)*3*u+lean*h*.25, tor=P.stem[2];
+  const pts=[]; for(let k=0;k<=8;k++){ const q=k/8; pts.push([x+sw*q*q+Math.sin(q*6+x)*tor*u*q,y-h*q]); }
+  ctx.strokeStyle=P.stem[0]; ctx.lineWidth=P.stem[1]*u; ctx.lineCap="round"; ctx.beginPath(); pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+  const [n,len,w,col]=P.leaves;
+  for(let k=0;k<n;k++){ const q=.25+.6*k/n, p=pts[Math.round(q*8)], s=k%2?1:-1, a=(s>0?-.35:-2.8)+s*(.25-.35*open)+lean*.3;
+    const lc=warm?rgb(mix(hex(col),[214,120,60],warm*.45)):col; leaf(ctx,p[0],p[1],a,len*u*(.8+.4*open)*(1-q*.3),lc,w);
+    if(P.tip){ ctx.fillStyle=P.tip; ctx.beginPath(); const L=len*u*(.8+.4*open)*(1-q*.3); ctx.arc(p[0]+Math.cos(a)*L*.92,p[1]+Math.sin(a)*L*.92,u*2.2,0,7); ctx.fill(); } }
+  return pts[8]; }
+const PYROLLE={h:96,stem:["#3a2622",4,5],leaves:[6,30,.42,"#5b3b2e"],tip:"#ff7a3a",sway:.6};
+const LUMI={h:78,stem:["#4f9a5a",3,1],leaves:[4,22,.36,"#6fb35f"],sway:1.1};
+function emberFlower(ctx,x,y,u,t){ const b=.5+.5*Math.sin(t*1.3);
+  if(night) glow(ctx,x,y,u*70,"255,120,60",.25+.15*b); glow(ctx,x,y,u*26,"255,170,80",.35+.25*b);
+  for(let k=0;k<7;k++){ const a=k*.9+t*.05; ctx.fillStyle=k%2?"#6a1f14":"#8c2a18"; ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0,-u*9,u*5,u*10,0,0,7); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle=rgb(mix([255,120,40],[255,220,120],b)); ctx.beginPath(); ctx.arc(x,y,u*(6+1.5*b),0,7); ctx.fill();
+  for(let k=0;k<3;k++){ const q=(t*.25+k/3)%1; if(hash(Math.floor(t*.25+k/3)*7+k)<.6) continue; ctx.fillStyle=`rgba(255,180,90,${1-q})`; ctx.beginPath(); ctx.arc(x+Math.sin(q*5+k)*u*8,y-q*u*55,u*1.4,0,7); ctx.fill(); } }
+function lumiFlower(ctx,x,y,u,t,warm){ const col=rgb(mix([255,217,74],[255,150,70],warm*.6));
+  for(let k=0;k<8;k++){ ctx.save(); ctx.translate(x,y); ctx.rotate(k*.785+t*.05); ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(0,-u*7,u*3.6,u*7,0,0,7); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle="#b5651d"; ctx.beginPath(); ctx.arc(x,y,u*4.5,0,7); ctx.fill(); }
+
+// ---------- planche 1 : la Pyrolle ----------
+const s1=scene("c1",(S,t)=>{ const {ctx,W,H}=S, u=Math.min(W/560,H/340)*1.15, cell=58*u, gy=H*.78, px=W*.42;
+  ground(S,cell);
+  if(pyr){ const g=ctx.createRadialGradient(px,gy,0,px,gy,cell*3.4); g.addColorStop(0,night?"rgba(255,110,60,.18)":"rgba(214,120,60,.16)"); g.addColorStop(1,"rgba(214,120,60,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }   // le sol tiédit, sans bord
+  const nb=[[-1.3,0],[1.25,-.15],[2.4,.08],[3.6,-.05],[-2.6,.05]];
+  nb.forEach(([d,dy],k)=>{ const x=px+d*cell, y=gy+dy*cell, dist=Math.abs(d), heat=pyr?Math.max(0,1-(dist-1)/2.8):0, fr=hoverPyr*heat*Math.sin(t*28+k)*.06;
+    soil(ctx,x,y,cell*.36); const top=upright(ctx,x,y,u,t,LUMI,(d<0?1:-1)*heat*.35+fr,.55+.5*heat,heat); lumiFlower(ctx,top[0],top[1],u,t,heat); });
+  if(pyr){ soil(ctx,px,gy,cell*.4); const top=upright(ctx,px,gy,u,t,PYROLLE,0,1,0); emberFlower(ctx,top[0],top[1],u,t); }
+  s1.px=px; s1.py=gy-PYROLLE.h*u*.6; s1.r=cell*.7; });
+// ---------- planche 2 : le bulbe d'argile ----------
+const s2=scene("c2",(S,t)=>{ const {ctx,W,H}=S, u=Math.min(W/560,H/340)*1.2, gy=H*.62, x=W*.5;
+  ground(S,58*u);
+  fill+=(fillT-fill)*.06; if(giving>0){ giving-=1/60; fillT=Math.max(0,fillT-.004); }
+  const f=fill, full=f>.95, pulse=full?.5+.5*Math.sin(t*1.6):0, give=giving>0?1:0;
+  const rx=u*(34+46*f)*(1+.03*pulse), ry=u*(26+40*f)*(1+.04*pulse)*(1-.06*give*Math.abs(Math.sin(t*3)));
+  ctx.fillStyle=night?"rgba(0,0,0,.35)":"rgba(70,46,24,.18)"; ctx.beginPath(); ctx.ellipse(x,gy+ry*.55,rx*1.15,ry*.28,0,0,7); ctx.fill();
+  ctx.save(); const g=ctx.createRadialGradient(x-rx*.35,gy-ry*.4,rx*.1,x,gy,rx*1.1); g.addColorStop(0,night?"#9a6c58":"#e6b27c"); g.addColorStop(1,night?"#4a2e26":"#a8603a"); ctx.fillStyle=g;
+  ctx.beginPath(); ctx.moveTo(x,gy-ry*1.05); ctx.bezierCurveTo(x+rx*1.05,gy-ry*.95,x+rx*1.1,gy+ry*.7,x,gy+ry*.6); ctx.bezierCurveTo(x-rx*1.1,gy+ry*.7,x-rx*1.05,gy-ry*.95,x,gy-ry*1.05); ctx.fill(); ctx.clip();
+  ctx.strokeStyle="rgba(70,36,20,.35)"; ctx.lineWidth=u*1.2;   // plis : nombreux quand il est vide, effacés quand il est plein
+  const folds=Math.round(7*(1-f)); for(let k=0;k<folds;k++){ const yy=gy-ry*.6+k*ry*.2; ctx.beginPath(); ctx.moveTo(x-rx,yy); ctx.quadraticCurveTo(x,yy+ry*.12*(k%2?1:-1),x+rx,yy); ctx.stroke(); }
+  ctx.strokeStyle="rgba(255,240,220,.35)"; ctx.lineWidth=u*1.4; for(let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(x+k*rx*.45,gy-ry*.95); ctx.quadraticCurveTo(x+k*rx*.75,gy,x+k*rx*.4,gy+ry*.55); ctx.stroke(); }
+  if(f>.05){ ctx.fillStyle=`rgba(255,217,74,${.35+.4*f})`; const n=Math.round(14*f); for(let k=0;k<n;k++){ const a=hash(k)*6.28, r=Math.sqrt(hash(k+5))*rx*.55; glow(ctx,x+Math.cos(a)*r,gy+Math.sin(a)*r*.6,u*10,"255,217,74",.35*f); } }   // la lumière qu'il garde, devinée à travers l'argile
+  ctx.restore();
+  ctx.fillStyle="rgba(122,86,56,.9)"; ctx.beginPath(); ctx.ellipse(x,gy+ry*.55,rx*1.2,u*10,0,0,7); ctx.fill();   // la terre qui le borde
+  const top=gy-ry*1.02, open=.4+.6*f; [[-2.5,44,"#7a8f3c"],[-.6,48,"#6e8a3a"],[-1.6,38,"#8da04a"]].forEach(([a,l,c],k)=>leaf(ctx,x,top,a+Math.sin(t*.9+k)*.05+(k===2?0:(a<-1.5?-1:1)*(1-open)*.4),l*u*(.7+.4*f),c,.42));
+  if(give){ const q=(t*.8)%1; glow(ctx,x+rx*1.2+q*u*60,gy-q*u*20,u*14,"255,217,74",.6*(1-q)); }
+  ctx.fillStyle=night?"#e8dcc8":"#3b2a1c"; ctx.font=`${Math.round(15*u/1.2)}px "EB Garamond",Georgia,serif`; ctx.textAlign="center";
+  ctx.fillText(give?"Il rend ce qu'il gardait":f<.08?"Vide : petit, plissé":full?"Plein : il respire":"Il se remplit",x,H-16); });
+// ---------- planche 3 : racines, lianes, mycélium ----------
+const s3=scene("c3",(S,t)=>{ const {ctx,W,H}=S, u=Math.min(W/560,H/340)*1.1, gy=H*.66, ax=W*.24, bx=W*.74;
+  ground(S,58*u);
+  // la racine : de gauche à droite, sous le sol, vers l'arbre (hors champ à droite)
+  const R=[[ -10,H*.86],[W*.3,H*.8],[W*.6,H*.9],[W+10,H*.82]];
+  const rp=q=>{ const u1=1-q; return [u1**3*R[0][0]+3*u1*u1*q*R[1][0]+3*u1*q*q*R[2][0]+q**3*R[3][0], u1**3*R[0][1]+3*u1*u1*q*R[1][1]+3*u1*q*q*R[2][1]+q**3*R[3][1]]; };
+  ctx.strokeStyle=night?"rgba(255,140,210,.4)":"rgba(92,62,36,.55)"; ctx.lineCap="round"; ctx.lineWidth=u*5; ctx.beginPath(); for(let k=0;k<=30;k++){ const p=rp(k/30); k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); } ctx.stroke();
+  ctx.lineWidth=u*1.2; for(let k=0;k<6;k++){ const p=rp(.1+k*.15), a=hash(k)*6.28; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.quadraticCurveTo(p[0]+Math.cos(a)*u*14,p[1]+Math.sin(a)*u*8,p[0]+Math.cos(a+.5)*u*26,p[1]+Math.sin(a+.5)*u*14); ctx.stroke(); }
+  for(let k=0;k<3;k++){ const q=((t*.18+k/3)%1), p=rp(q); ctx.fillStyle=night?"rgba(140,240,255,.85)":"rgba(232,170,64,.9)"; ctx.beginPath(); ctx.arc(p[0],p[1],u*3,0,7); ctx.fill(); }
+  // la liane : en haut, d'une plante hors champ vers une autre ; deux brins tressés, des nœuds
+  const ly=H*.2; ctx.lineWidth=u*4; ctx.strokeStyle=night?"rgba(60,170,110,.95)":"#4a7a3c"; ctx.beginPath(); for(let k=0;k<=40;k++){ const x=k/40*W, o=Math.sin(k/40*Math.PI*8)*u*4; k?ctx.lineTo(x,ly+o):ctx.moveTo(x,ly+o); } ctx.stroke();
+  ctx.lineWidth=u*2; ctx.strokeStyle=night?"rgba(130,240,170,.85)":"#6f9e4e"; ctx.beginPath(); for(let k=0;k<=40;k++){ const x=k/40*W, o=-Math.sin(k/40*Math.PI*8)*u*7; k?ctx.lineTo(x,ly+o):ctx.moveTo(x,ly+o); } ctx.stroke();
+  for(let k=0;k<=8;k++){ ctx.fillStyle=night?"#32a06a":"#41693a"; ctx.beginPath(); ctx.ellipse(k*W/8,ly,u*5,u*4,0,0,7); ctx.fill(); }
+  const it=((t*.12)%1)*W; glow(ctx,it,ly,u*12,"143,201,120",.5); ctx.fillStyle="#bfefff"; ctx.beginPath(); ctx.arc(it,ly,u*5,0,7); ctx.fill();
+  // le mycélium : des filaments pâles qui longent la racine puis s'en écartent, de la Lumifleur à la Souffleuse
+  const M=[[ax,gy+u*4],[ax+W*.08,H*.8],[W*.45,H*.76],[bx-W*.1,H*.78],[bx,gy+u*4]];
+  const mp=q=>{ const n=M.length-1, k=Math.min(n-1,Math.floor(q*n)), f=q*n-k, a=M[k], b=M[k+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f+Math.sin(f*Math.PI)*u*6]; };
+  const act=swaps.length?1:0;
+  for(let s=0;s<3;s++){ ctx.strokeStyle=night?`rgba(210,255,240,${.35+.35*act})`:`rgba(250,246,232,${.6+.3*act})`; ctx.lineWidth=u*(s?0.7:1.1); ctx.beginPath();
+    for(let k=0;k<=40;k++){ const p=mp(k/40), o=Math.sin(k*.9+s*2)*u*(2+s*1.5); k?ctx.lineTo(p[0],p[1]+o):ctx.moveTo(p[0],p[1]+o); } ctx.stroke(); }
+  for(let k=1;k<6;k++){ const p=mp(k/6); ctx.fillStyle=night?"rgba(220,255,240,.8)":"#fbf6e6"; ctx.beginPath(); ctx.arc(p[0],p[1],u*2.2,0,7); ctx.fill(); }
+  // la Lumifleur (sans liane) et la Souffleuse (un bourgeon vide)
+  soil(ctx,ax,gy,u*22); const ta=upright(ctx,ax,gy,u,t,LUMI,0,1,0); lumiFlower(ctx,ta[0],ta[1],u,t,0);
+  soil(ctx,bx,gy,u*22); const tb=upright(ctx,bx,gy,u,t,{h:84,stem:["#4f8a4a",5,1],leaves:[3,26,.4,"#6fb35f"],sway:.9},0,1,0);
+  ctx.fillStyle="rgba(191,240,238,.75)"; ctx.strokeStyle="#7fd0cc"; ctx.lineWidth=u*1.5; ctx.beginPath(); ctx.arc(tb[0],tb[1]-u*12,u*12,0,7); ctx.fill(); ctx.stroke();
+  const bud=Math.min(1,s3.bud||0), bxp=tb[0]+u*12, byp=gy-u*40; ctx.strokeStyle="#4f8a4a"; ctx.lineWidth=u*1.5; ctx.beginPath(); ctx.moveTo(tb[0]-u*2,byp+u*6); ctx.lineTo(bxp,byp); ctx.stroke();
+  ctx.fillStyle=bud>.5?"#ffd94a":"#8fbf6a"; ctx.beginPath(); ctx.ellipse(bxp,byp,u*(3.5+2.5*bud),u*(4+3*bud),.4,0,7); ctx.fill();
+  // un échange en cours : une lueur lente qui suit le mycélium
+  swaps=swaps.filter(w=>{ w.q+=1/60/2.2; if(w.q>=1){ s3.bud=1; setTimeout(()=>s3.bud=0,2500); return false; } const p=mp(w.q); glow(ctx,p[0],p[1],u*16,night?"200,255,230":"255,236,150",.7); ctx.fillStyle="#fff6c8"; ctx.beginPath(); ctx.arc(p[0],p[1],u*3,0,7); ctx.fill(); return true; });
+  if(!swaps.length&&!s3.bud&&(t-(s3.last||0))>[0,4,2.5,1.5][rateK]){ s3.last=t; swaps.push({q:0}); }
+  ctx.fillStyle=night?"#e8dcc8":"#3b2a1c"; ctx.font=`${Math.round(14*u/1.1)}px "EB Garamond",Georgia,serif`; ctx.textAlign="left";
+  ctx.fillText("liane",8,ly-u*12); ctx.fillText("mycélium",W*.4,H*.72); ctx.fillText("racine",8,H*.95); });
+
+function frame(now){ const t=(now-T0)/1000; for(const S of scenes) if(S.W) S.draw(S,t); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+const setSky=n=>{ night=n; document.getElementById("day").setAttribute("aria-pressed",!n); document.getElementById("night").setAttribute("aria-pressed",n); };
+document.getElementById("day").onclick=()=>setSky(false); document.getElementById("night").onclick=()=>setSky(true);
+document.getElementById("pyr").onclick=e=>{ pyr=!pyr; e.currentTarget.setAttribute("aria-pressed",pyr); e.currentTarget.textContent=pyr?"Pyrolle plantée":"Sans Pyrolle"; };
+s1.cv.addEventListener("pointermove",e=>{ const r=s1.cv.getBoundingClientRect(), dx=e.clientX-r.left-s1.px, dy=e.clientY-r.top-s1.py; hoverPyr=Math.hypot(dx,dy)<s1.r?1:0; });
+s1.cv.addEventListener("pointerleave",()=>hoverPyr=0);
+document.getElementById("fill").oninput=e=>{ fillT=e.target.value/100; giving=0; };
+document.getElementById("give").onclick=()=>{ giving=3; };
+setInterval(()=>{ if(giving>0) document.getElementById("fill").value=Math.round(fillT*100); },200);
+const rateNames=["","une matière toutes les 4 s (au départ)","toutes les 2,5 s (après une découverte)","toutes les 1,5 s (plus tard)"];
+const rateEl=document.getElementById("rate"), rateTxt=document.getElementById("rateTxt"); const setRate=()=>{ rateK=+rateEl.value; rateTxt.textContent=rateNames[rateK]; }; rateEl.oninput=setRate; setRate();
+document.getElementById("swap").onclick=()=>{ if(!swaps.length) swaps.push({q:0}); };
+}
+</script>

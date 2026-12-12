@@ -1,0 +1,175 @@
+<title>Fil racinaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Seconde maquette : tracer au doigt les fils de racines des deux parents jusqu'à la graine.
+   Papier peint le jour, néons cyan et rose la nuit, comme dans le Jardin du Labo. */
+:root{
+  --paper:#efe3c8; --paper2:#e6d6b4; --ink:#3b2f22; --muted:#7a6a55;
+  --soil:#c9ae84; --soil2:#bfa276; --root:#7b5a3a; --root-edge:#5c4128;
+  --sap:#e0a52a; --sap-glow:rgba(224,165,42,.45); --sapB:#2f9aa0; --sapB-glow:rgba(47,154,160,.4); --stone:#9a8a74; --flow:#fff3c9;
+  --gene:#f6d36a; --dorm:#8b8f86; --dorm-ring:#a5584a; --accent:#3f7d4f; --card:#f7eedb; --chip-bg:#7b5a3a; --chip-fg:#fff6e6;
+  --display:Georgia,"Iowan Old Style","Palatino Linotype",serif; --body:Georgia,"Iowan Old Style",serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0f1226; --paper2:#151a36; --ink:#e7e9ff; --muted:#9aa0c8;
+  --soil:#182042; --soil2:#141b38; --root:#3a3f74; --root-edge:#262a52;
+  --sap:#ffb14a; --sap-glow:rgba(255,177,74,.5); --sapB:#5ff3ff; --sapB-glow:rgba(95,243,255,.5); --stone:#3a4068; --flow:#e9ffff;
+  --gene:#ff8fe0; --dorm:#6b6f86; --dorm-ring:#ff6f8a; --accent:#5ff3ff; --card:#1a2044; --chip-bg:#5ff3ff; --chip-fg:#0f1226; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0f1226; --paper2:#151a36; --ink:#e7e9ff; --muted:#9aa0c8;
+  --soil:#182042; --soil2:#141b38; --root:#3a3f74; --root-edge:#262a52;
+  --sap:#ffb14a; --sap-glow:rgba(255,177,74,.5); --sapB:#5ff3ff; --sapB-glow:rgba(95,243,255,.5); --stone:#3a4068; --flow:#e9ffff;
+  --gene:#ff8fe0; --dorm:#6b6f86; --dorm-ring:#ff6f8a; --accent:#5ff3ff; --card:#1a2044; --chip-bg:#5ff3ff; --chip-fg:#0f1226; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:1.7rem;margin:0;text-wrap:balance;letter-spacing:.01em}
+.lede{margin:0;color:var(--muted);line-height:1.45}
+.pairs{display:flex;flex-wrap:wrap;gap:6px}
+.pairs button{font:inherit;font-size:.92rem;border:1.5px solid var(--root);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.pairs button[aria-pressed="true"]{background:var(--chip-bg);color:var(--chip-fg);border-color:var(--chip-bg)}
+.pairs button:focus-visible,.tools button:focus-visible{outline:3px solid var(--sap);outline-offset:2px}
+.ticket{display:grid;grid-template-columns:1fr auto;gap:2px 12px;background:var(--card);border:1px dashed var(--root);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.ticket b{font-family:var(--display)}
+.ticket .r{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.board{position:relative;width:100%;max-width:440px;margin:0 auto}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+.cell{cursor:pointer}
+.cell:focus-visible .soil{stroke:var(--sap);stroke-width:4}
+.rot{transform-box:fill-box;transform-origin:center;transition:transform .22s ease}
+.seg{stroke:var(--root);stroke-width:17;stroke-linecap:round;fill:none}
+.segEdge{stroke:var(--root-edge);stroke-width:23;stroke-linecap:round;fill:none}
+.flow{stroke:var(--flow);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:2 14;opacity:0}
+.lit .seg{stroke:var(--sap)}
+.lit .segEdge{stroke:var(--sap-glow)}
+.lit .flow{opacity:.9;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.hint .soil{stroke:var(--gene);stroke-width:5}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.tools button{font:inherit;border:none;background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tools button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--root)}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92rem}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:.92rem;color:var(--muted)}
+.legend span:nth-child(odd){font-size:1.2rem;text-align:center}
+.bloom{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bloom .card{pointer-events:auto;background:var(--card);border:2px solid var(--sap);border-radius:16px;padding:16px 20px;text-align:center;box-shadow:0 0 30px var(--sap-glow);max-width:86%;animation:pop .5s ease-out}
+.bloom .card .big{font-size:3.2rem;display:block;animation:grow 1.2s ease-out}
+.bloom .card h2{font-family:var(--display);margin:6px 0 4px;font-size:1.25rem}
+.bloom .card p{margin:4px 0;color:var(--muted)}
+.bloom .card button{margin-top:8px;font:inherit;border:none;background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes grow{from{transform:scale(.2) rotate(-30deg)}}
+details{background:var(--card);border-radius:10px;padding:10px 12px}
+summary{cursor:pointer;font-family:var(--display)}
+details ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
+@media (prefers-reduced-motion: reduce){ .rot{transition:none} .lit .flow{animation:none} .bloom .card,.bloom .card .big{animation:none} }
+.thread{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:22}
+.thread.a{stroke:var(--sap)} .thread.b{stroke:var(--sapB)}
+.threadEdge{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:30;opacity:.35}
+.threadEdge.a{stroke:var(--sap-glow)} .threadEdge.b{stroke:var(--sapB-glow)}
+.done .flow2{opacity:.9;animation:flow 1.1s linear infinite}
+.flow2{fill:none;stroke:var(--flow);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 14;opacity:0}
+svg{touch-action:none}
+</style>
+
+<div class="wrap">
+  <h1>Fil racinaire</h1>
+  <p class="lede">Seconde maquette du mini-jeu de la Serre de pollinisation. Posez le doigt sur un parent et glissez pour tirer son fil de racine jusqu'à la graine. Chaque fil doit cueillir les gènes de sa couleur. Les fils ne se croisent pas et contournent les cailloux. Revenez en arrière pour défaire ; touchez un parent pour recommencer son fil.</p>
+
+  <div class="pairs" role="group" aria-label="Croisement à tenter" id="pairs"></div>
+  <div class="ticket" id="ticket"></div>
+
+  <div class="board">
+    <svg id="svg" aria-label="Terreau du croisement"></svg>
+    <div class="bloom" id="bloom" hidden></div>
+  </div>
+
+  <div class="tools">
+    <button class="ghost" id="clear" type="button">Tout effacer</button>
+    <button class="ghost" id="hint" type="button">💡 Indice</button>
+    <button id="again" type="button">Nouveau terreau</button>
+  </div>
+
+  <div class="legend">
+    <span>🌼🔔</span><span>Les parents : chacun tire son fil, de sa couleur.</span>
+    <span>✨</span><span>Gène à transmettre : il doit être sur le fil de sa couleur.</span>
+    <span>🪨</span><span>Caillou : la racine le contourne.</span>
+    <span>🌰</span><span>La graine : les deux fils doivent l'atteindre.</span>
+  </div>
+
+  <details>
+    <summary>Comparé au Tressage</summary>
+    <ul>
+      <li>Ici on dessine : un seul geste par fil, qu'on peut défaire en revenant sur ses pas.</li>
+      <li>La difficulté vient du partage de la place : un fil trop gourmand barre la route à l'autre.</li>
+      <li>Comme pour le Tressage : abeilles indispensables pour le pollen, aucune pénalité, et l'hybride naît dès que les deux fils sont complets.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(()=>{
+const PAIRS=[
+  {a:"🌼",an:"Lumifleur",b:"🔔",bn:"Clochette",h:"🌺",hn:"Aurore de poche",n:5,ga:1,gb:1,rocks:3,rar:"Commune",cost:"6 🌼 + 6 🔔 · 10 ✨",time:"1 min"},
+  {a:"🔔",an:"Clochette",b:"🌞",bn:"Fougère solaire",h:"🧪",hn:"Orchidée éprouvette",n:6,ga:2,gb:2,rocks:5,rar:"Rare",cost:"10 🔔 + 10 🌞 · 25 ✨",time:"2 min"},
+  {a:"❄️",an:"Fleur de givre",b:"🧪",bn:"Orchidée éprouvette",h:"🏵️",hn:"Orchidée polaire",n:7,ga:3,gb:2,rocks:8,rar:"Légendaire",cost:"16 ❄️ + 16 🧪 · 60 ✨",time:"3 min"}];
+const rnd=n=>Math.floor(Math.random()*n), shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const $=id=>document.getElementById(id), svg=$("svg"), NS="http://www.w3.org/2000/svg";
+let P=PAIRS[0], N=5, G=[], A=0, B=0, S=0, path={a:[],b:[]}, sol={a:[],b:[]}, drawing=null, solved=false;
+const xy=i=>[i%N,Math.floor(i/N)], id=(x,y)=>y*N+x, adj=(i,j)=>{ const [x1,y1]=xy(i),[x2,y2]=xy(j); return Math.abs(x1-x2)+Math.abs(y1-y2)===1; };
+// un terreau résoluble : deux chemins sinueux et disjoints vers la graine, des gènes posés sur eux, des cailloux ailleurs
+function route(from,to,block){ const w=Array.from({length:N*N},()=>1+Math.random()*4), dist=new Array(N*N).fill(1e9), prev=new Array(N*N).fill(-1), done=new Set(); dist[from]=0;
+  for(;;){ let u=-1; for(let i=0;i<N*N;i++) if(!done.has(i)&&dist[i]<1e9&&(u<0||dist[i]<dist[u])) u=i; if(u<0) return null; if(u===to) break; done.add(u);
+    const [x,y]=xy(u); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=N||ny>=N) continue; const v=id(nx,ny);
+      if(block.has(v)&&v!==to) continue; const d=dist[u]+w[v]; if(d<dist[v]){ dist[v]=d; prev[v]=u; } } }
+  const out=[]; for(let k=to;k!==-1;k=prev[k]) out.unshift(k); return out; }
+function generate(){
+  for(let t=0;t<300;t++){ N=P.n; A=id(0,0); B=id(N-1,0); S=id(N>>1,N-1);
+    const pa=route(A,S,new Set([B])); if(!pa) continue;
+    const pb=route(B,S,new Set(pa.filter(i=>i!==S))); if(!pb) continue;
+    if(pa.length<N||pb.length<N) continue;   // des fils pas trop droits
+    G=Array.from({length:N*N},()=>({k:""})); G[A].k="a"; G[B].k="b"; G[S].k="s";
+    const inner=p=>shuffle(p.slice(1,-1)); const ga=inner(pa).slice(0,P.ga), gb=inner(pb).slice(0,P.gb); if(ga.length<P.ga||gb.length<P.gb) continue;
+    ga.forEach(i=>G[i].k="ga"); gb.forEach(i=>G[i].k="gb");
+    const used=new Set([...pa,...pb]); shuffle([...Array(N*N).keys()].filter(i=>!used.has(i))).slice(0,P.rocks).forEach(i=>G[i].k="rock");
+    sol={a:pa,b:pb}; path={a:[A],b:[B]}; return; } }
+function draw(){
+  svg.setAttribute("viewBox",`0 0 ${N*100} ${N*100}`); svg.innerHTML="";
+  G.forEach((g,i)=>{ const [x,y]=xy(i), r=document.createElementNS(NS,"rect");
+    Object.entries({x:x*100+3,y:y*100+3,width:94,height:94,rx:14,fill:(x+y)%2?"var(--soil)":"var(--soil2)"}).forEach(([k,v])=>r.setAttribute(k,v)); if(g.hint) r.setAttribute("stroke","var(--gene)"),r.setAttribute("stroke-width","6"); svg.appendChild(r); });
+  for(const w of ["a","b"]){ const p=path[w]; if(p.length<2) continue; const d="M"+p.map(i=>{ const [x,y]=xy(i); return `${x*100+50} ${y*100+50}`; }).join(" L");
+    const done=p[p.length-1]===S;
+    for(const cls of ["threadEdge","thread","flow2"]){ const e=document.createElementNS(NS,"path"); e.setAttribute("d",d); e.setAttribute("class",`${cls} ${w}`); svg.appendChild(e); if(done&&cls==="flow2"){ e.style.opacity=.9; e.style.animation="flow 1.1s linear infinite"; } } }
+  G.forEach((g,i)=>{ const icon={a:P.a,b:P.b,s:solved?P.h:"🌰",ga:"✨",gb:"✨",rock:"🪨"}[g.k]; if(!icon) return; const [x,y]=xy(i);
+    if(g.k!=="rock"&&!(g.k==="s"&&solved)){ const c=document.createElementNS(NS,"circle"); const ring=g.k==="ga"||g.k==="a"?"var(--sap)":g.k==="gb"||g.k==="b"?"var(--sapB)":"var(--root)";
+      Object.entries({cx:x*100+50,cy:y*100+50,r:28,fill:"var(--card)",stroke:ring,"stroke-width":6}).forEach(([k,v])=>c.setAttribute(k,v)); svg.appendChild(c); }
+    const t=document.createElementNS(NS,"text"); Object.entries({x:x*100+50,y:y*100+52,"text-anchor":"middle","dominant-baseline":"middle","font-size":g.k==="s"&&solved?64:g.k==="rock"?44:32}).forEach(([k,v])=>t.setAttribute(k,v)); t.textContent=icon; svg.appendChild(t); });
+}
+function cellAt(e){ const r=svg.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*N), y=Math.floor((e.clientY-r.top)/r.height*N); return x<0||y<0||x>=N||y>=N?-1:id(x,y); }
+const owner=i=>path.a.includes(i)?"a":path.b.includes(i)?"b":null;
+function extend(w,i){ const p=path[w], last=p[p.length-1];
+  if(i===last) return;
+  const k=p.indexOf(i); if(k>=0){ p.length=k+1; return; }                 // revenir en arrière défait
+  if(last===S||!adj(last,i)) return;
+  const g=G[i]; if(g.k==="rock"||g.k==="a"||g.k==="b"||(i!==S&&owner(i))) return;   // la graine accueille les deux fils
+  if(w==="a"&&g.k==="gb"||w==="b"&&g.k==="ga") return;                  // un gène ne va qu'à son parent
+  p.push(i); }
+function check(){ const ok=w=>{ const p=path[w]; return p[p.length-1]===S&&G.every((g,i)=>g.k!==("g"+w)||p.includes(i)); }; return ok("a")&&ok("b"); }
+svg.addEventListener("pointerdown",e=>{ if(solved) return; const i=cellAt(e); if(i<0) return;
+  let w=null; if(i===A||i===B){ w=i===A?"a":"b"; path[w]=[i]; } else if(i!==S){ const o=owner(i); if(o){ w=o; extend(w,i); } }
+  if(!w) return; drawing=w; try{ svg.setPointerCapture(e.pointerId); }catch(_){} draw(); });
+svg.addEventListener("pointermove",e=>{ if(!drawing) return; const i=cellAt(e); if(i<0) return; extend(drawing,i); draw(); });
+const stop=()=>{ if(!drawing) return; drawing=null; if(check()){ solved=true; draw(); bloom(); } };
+svg.addEventListener("pointerup",stop); svg.addEventListener("pointercancel",stop);
+function bloom(){ $("bloom").innerHTML=`<div class="card"><span class="big">${P.h}</span><h2>${P.hn} est née</h2><p>Les deux fils ont porté leurs gènes jusqu'à la graine.</p><button type="button" id="again2">Nouveau terreau</button></div>`; $("bloom").hidden=false; $("again2").onclick=start; }
+function start(){ solved=false; $("bloom").hidden=true; generate(); draw();
+  $("ticket").innerHTML=`<b>${P.a} ${P.an} × ${P.b} ${P.bn}</b><span class="r">${P.rar}</span><span>Pollen : ${P.cost}</span><span class="r">${P.time} · ${N}×${N}</span>`; }
+$("pairs").innerHTML=PAIRS.map((p,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===0}">${p.a} × ${p.b} · ${p.rar}</button>`).join("");
+$("pairs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; P=PAIRS[+b.dataset.k]; $("pairs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); start(); };
+$("again").onclick=start;
+$("clear").onclick=()=>{ if(solved) return; path={a:[A],b:[B]}; draw(); };
+// indice : allume la prochaine case d'un fil de la solution, là où le fil tracé s'en écarte
+$("hint").onclick=()=>{ if(solved) return; for(const w of ["a","b"]){ const p=path[w], s=sol[w]; let k=0; while(k<p.length&&p[k]===s[k]) k++; if(k<s.length){ G[s[k]].hint=1; draw(); setTimeout(()=>{ G[s[k]].hint=0; draw(); },1800); return; } } };
+start();
+})();
+</script>

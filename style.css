@@ -1,0 +1,301 @@
+:root{
+  --ink:#2b3a33; --paper:rgba(255,252,243,.88); --accent:#6aa57a; --accent2:#e9b872;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a3a;font-family:Georgia,"Iowan Old Style",serif;color:var(--ink);touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px;pointer-events:none}
+.bar > *{pointer-events:auto}
+#top{top:0;justify-content:space-between}
+#title{background:var(--paper);padding:7px 14px;border-radius:999px;font-size:15px;letter-spacing:.3px;box-shadow:0 2px 10px #0003}
+#tools{display:flex;gap:6px}
+button{font:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:8px 13px;cursor:pointer;box-shadow:0 2px 8px #0003;transition:transform .12s,background .2s}
+button:hover{transform:translateY(-1px)}
+button.on{background:var(--accent2)}
+#tray{bottom:30px;flex-direction:column;gap:6px}
+#tray{gap:5px}
+#tray button{font-size:20px;padding:4px 9px;line-height:1.1;min-width:42px}
+#tray button small{display:block;font-size:10px;line-height:1;opacity:.7}
+button.poor{opacity:.5}
+#title small{opacity:.7}
+@media (max-width:700px){#ttl,.lb{display:none}}
+#tray button.sel{background:var(--accent);box-shadow:0 0 0 3px #fff8}
+#foot{bottom:6px;justify-content:center;font-size:12.5px;font-style:italic;color:#fffc;text-shadow:0 1px 3px #0008;text-align:center}
+#order,#exp,#rs{position:fixed;left:12px;top:54px;font-size:13px;padding:5px 12px}
+#rs{top:90px}#exp{top:126px}
+#toast{position:fixed;left:50%;top:96px;transform:translateX(-50%) translateY(-10px);background:var(--paper);padding:10px 18px;border-radius:14px;max-width:min(88vw,520px);text-align:center;font-size:15px;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;box-shadow:0 4px 16px #0004}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:14px}
+#modal.open{display:flex}
+#card{background:#fffaf0;border-radius:18px;padding:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;touch-action:pan-y;box-shadow:0 10px 40px #0006}
+#card h2{margin:0 0 4px;font-size:20px}
+#card p.sub{margin:0 0 12px;font-size:13px;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sp{background:#f1ebd8;border-radius:12px;padding:10px;font-size:13px}
+.sp.lock{opacity:.55}
+.sp b{display:block;font-size:14px;margin:2px 0}
+.sp .em{font-size:28px}
+.sp i{opacity:.75}
+#close{margin-top:14px;width:100%}
+#card.wide{max-width:980px}
+#card h3{margin:16px 0 8px;font-size:15px}
+.tabs{display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tabs button.on{background:var(--accent2)}
+.tabs .grow{flex:1}.insb{font-weight:bold}
+.bench{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.slot{background:#f1ebd8;border-radius:12px;padding:10px 14px;min-width:150px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.slot.empty{opacity:.6}.slot .em{font-size:28px}.op{font-size:22px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pick button{font-size:18px;padding:5px 10px}
+.msg{background:#fff3c8;padding:8px 12px;border-radius:10px}
+.note{background:#fde3d8;padding:8px 12px;border-radius:10px}
+.tree{position:relative;display:flex;gap:34px;overflow-x:auto;padding:6px 2px 12px;touch-action:pan-x pan-y}
+.tree .col{display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:176px;position:relative;z-index:1}
+.tc{background:#f1ebd8;border-radius:12px;padding:10px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.tc.done{background:#dcebd2}.tc.lock{opacity:.6}.tc .em{font-size:24px}
+.links{position:absolute;left:0;top:0;pointer-events:none}
+.links path{fill:none;stroke:#b3a58a;stroke-width:2}.links path.on{stroke:#6aa57a}
+.pb{height:6px;background:#0002;border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--accent)}
+.tbw{overflow-x:auto}table.rt{border-collapse:collapse;width:100%;font-size:13px}
+.rt th,.rt td{text-align:left;padding:6px 8px;border-bottom:1px solid #0001;vertical-align:top}.rt tr.lock{opacity:.55}
+#card button.poor{opacity:.5}
+#fl{margin-left:6px;font-size:13px}
+.recs{display:flex;flex-direction:column;gap:8px}
+.rec{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.rec.on{background:var(--accent2)}
+.rec small{opacity:.75}
+.ttabs{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;align-items:center}
+.ttools{display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 90px);margin:0 auto;padding:4px 6px;touch-action:pan-x;scrollbar-width:thin}
+.ttools button{flex:0 0 auto}
+#tray .ttabs button{font-size:13px;padding:4px 11px;box-shadow:0 1px 5px #0003}
+#tray .ttabs button.on{background:var(--accent2)}
+.ttools .sep{width:1px;align-self:stretch;background:#fff8;margin:0 4px}
+.tree2{position:relative;display:grid;grid-template-columns:108px repeat(5,minmax(140px,1fr));gap:10px 20px;overflow-x:auto;padding:4px 2px 12px;touch-action:pan-x pan-y}
+.tree2 .th{font-size:12px;font-weight:bold;opacity:.7;text-align:center;position:relative;z-index:1}
+.tree2 .lane{font-size:13px;font-weight:bold;align-self:center;position:relative;z-index:1}
+.tree2 .cell{display:flex;flex-direction:column;gap:10px;justify-content:center;position:relative;z-index:1;min-width:0}
+.tree2 .lane,.tree2 .th:first-child{position:sticky;left:0;background:#fffaf0;z-index:2}
+.links path.far{stroke-dasharray:5 5;opacity:.7}
+.tree2.focus .tc:not(.rel){opacity:.28}
+.tree2.focus .links path:not(.rel){opacity:.12}
+.links path.rel{stroke:#e0952c;stroke-width:3;opacity:1}
+.tc{cursor:pointer;transition:opacity .2s}
+ul.steps{margin:0 0 6px;padding-left:4px;list-style:none;font-size:14px;display:flex;flex-direction:column;gap:5px}
+ul.steps li.done{opacity:.55}
+ul.steps li.cur{font-weight:bold}
+ul.steps small{opacity:.7;font-weight:normal}
+.pick button.on{background:var(--accent2)}
+.rt td.neg{color:#b0412e;font-weight:bold}
+.rt td.pos{color:#4f7d3a}
+#bDir small{opacity:.8}
+.stages{display:flex;flex-direction:column;gap:10px}
+.stages .tc{cursor:default}
+.needs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.need{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center}
+.need .pb{height:8px}
+#card.wide{max-width:1000px;padding:0;overflow:hidden;display:flex}
+.lab{display:flex;width:100%;max-height:86vh}
+.labnav{display:flex;flex-direction:column;gap:6px;padding:14px 8px;background:#f1ebd8;border-radius:18px 0 0 18px;flex:0 0 auto}
+.labnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;padding:7px 6px;width:76px;border-radius:12px;box-shadow:none;background:transparent;opacity:.75}
+.labnav button.on{opacity:1}
+.labnav button small{font-size:10.5px;opacity:.8}
+.labnav button.on{background:var(--accent2);box-shadow:0 2px 6px #0002}
+.labnav .lclose{margin-top:auto;font-size:16px}
+.labmain{flex:1;min-width:0;overflow:auto;padding:16px 18px;touch-action:pan-y}
+.labhead{display:flex;gap:10px;justify-content:flex-end;font-size:14px;margin-bottom:6px}
+/* branches : une rangée régulière, une case par branche */
+.brs{display:flex;gap:4px;margin:6px 0 10px;border-bottom:1px solid #0001;padding-bottom:6px}
+.brs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:10px;background:transparent;box-shadow:none;font-size:18px;line-height:1.1}
+.brs button b{font-size:11px;font-weight:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brs button small{font-size:10px;opacity:.6}
+.brs button.on{background:#f1ebd8}.brs button.on b{font-weight:bold}
+/* l'arbre : des nœuds ronds reliés par des traits fins */
+.tscroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.ttree{position:relative}
+.ttree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ttree path{fill:none;stroke:#cbbd9f;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 3}
+.ttree path.ok{stroke:#8cbf7c;stroke-dasharray:none}
+.ttree path.on{stroke:#d29a3a;stroke-width:2.6;stroke-dasharray:none}
+.tn{position:absolute;transform:translate(-50%,-24px);width:62px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;background:none;box-shadow:none;border-radius:0}
+.tn .ic{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#f1ebd8;box-shadow:0 0 0 2px #d9cdb2}
+.tn small{font-size:10px;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tn em{position:absolute;right:-5px;bottom:-4px;font-size:11px;font-style:normal;filter:drop-shadow(0 1px 1px #0003)}
+.tn .ext{position:absolute;left:-7px;top:-6px;display:flex;gap:1px;font-size:11px}.tn .ext i{font-style:normal}.tn .ext i.no{filter:grayscale(1);opacity:.6}
+.tn.done .ic{background:#dcebd2;box-shadow:0 0 0 2px #8cbf7c}
+.tn.av .ic{background:#fff6dc;box-shadow:0 0 0 2.5px #e9b44c,0 0 10px #f3d27a}
+.tn.avp .ic{background:#fffaf0;box-shadow:0 0 0 2px #e9b44c}
+.tn.lock .ic{background:#efebe2;box-shadow:0 0 0 2px #e2dccd}.tn.lock .ic>*:not(em),.tn.lock .ic{color:#0000;text-shadow:0 0 0 #0004}.tn.lock small{opacity:.55}
+.tn.cur .ic{background:conic-gradient(#7fd36a var(--p),#e8e0cc 0);box-shadow:none}
+.tn.cur .ic::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fffaf0;z-index:-0}
+.tn.cur .ic{isolation:isolate}.tn.cur .ic::before{z-index:-1}
+.tn.sel .ic{transform:scale(1.12);outline:2px solid #d29a3a;outline-offset:3px}
+.tn.sel small{font-weight:bold}
+/* la fiche du nœud choisi reste au bas de l'écran, bouton compris, pendant qu'on parcourt l'arbre */
+.tdet{position:sticky;bottom:-16px;margin:8px -4px -16px;padding:8px 4px 16px;background:linear-gradient(#fffaf000,#fffaf0 14px);z-index:3}
+.tdet .tc{animation:fadein .25s;box-shadow:0 -2px 12px #0002;gap:3px;padding:9px 12px}
+.tdet .tdh{display:flex;align-items:center;gap:8px}.tdet .tdh .em{font-size:22px}.tdet .tdh b{font-size:15px}
+.tdet .tdh .tier{margin-left:auto;font-size:11px;opacity:.65;white-space:nowrap}
+.tdet .tc>i{font-size:12.5px;line-height:1.35}.tdet .rq{font-size:11.5px}
+.tdet .tc button{margin-top:4px}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tc .rq{opacity:.75;line-height:1.35}
+@media (max-width:640px){
+  #card.wide{flex-direction:column}
+  .lab{flex-direction:column}
+  .labnav{flex-direction:row;border-radius:18px 18px 0 0;padding:6px 8px;overflow-x:auto;gap:2px;background:#f6f0df}
+  .labnav button{width:auto;min-width:40px;font-size:18px;padding:5px 7px;flex-direction:row;gap:5px;background:transparent!important;flex:none}
+  .labnav button small{display:none}
+  .labnav button.on{box-shadow:inset 0 -2.5px 0 #d29a3a!important;border-radius:8px 8px 0 0}
+  .labnav button.on small{display:inline;font-size:12px;font-weight:bold;opacity:1}
+  .labnav.many button.on small{display:none}   /* beaucoup d'onglets : seulement les icônes, le soulignement dit lequel est ouvert */
+  .labnav .lclose{margin-top:0;margin-left:auto}
+}
+#actions{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:228px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#actions button{width:46px;height:46px;padding:0;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#actions button small{font-size:9px;opacity:.7;line-height:1}
+#actions button.sel{background:var(--accent);box-shadow:0 0 0 3px #fff8}
+#mini{position:fixed;inset:58px max(10px,env(safe-area-inset-right,0px)) auto auto;width:160px;height:160px;border-radius:12px;box-shadow:0 3px 12px #0005;image-rendering:pixelated;cursor:pointer;z-index:3;border:2px solid var(--paper)}
+body.nomini #mini{display:none}
+body.nomini #actions{top:110px}
+@media (max-width:640px){ #mini{width:120px;height:120px} #actions{top:186px} #actions button{width:42px;height:42px;font-size:18px} }
+img.px{width:26px;height:26px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin:0 auto}
+#actions img.px{width:28px;height:28px}
+#pw.low{color:#c0392b;font-weight:bold}
+.svt{width:100%;box-sizing:border-box;height:84px;font:11px/1.3 monospace;border-radius:10px;border:1px solid #0002;padding:8px;background:#f8f2e2;resize:vertical;word-break:break-all}
+.svb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.svb>*{flex:1 1 auto}
+label.btn{background:var(--paper);border-radius:999px;padding:8px 13px;box-shadow:0 2px 8px #0003;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#svMsg,#svMsg2{margin-top:6px}#svMsg:empty,#svMsg2:empty{display:none}
+#modal{z-index:10}
+/* téléphone : les boutons sur la première ligne, les compteurs sur une seule ligne en dessous */
+@media (max-width:700px){
+  #top{flex-wrap:wrap;row-gap:6px}
+  #tools{order:1;width:100%;justify-content:flex-end}
+  #title .mats,#title #rate{display:none}
+  #title{order:2;font-size:13px;padding:5px 12px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+  #order,#exp,#rs{top:94px}
+  #rs{top:128px}
+  #exp{top:162px}
+}
+/* recherche en cours : une petite fiole couchée qui se remplit, discrète */
+#rs{display:flex;align-items:center;gap:6px;max-width:calc(100vw - 90px);font-size:12px;padding:3px 10px 3px 8px;opacity:.88;box-shadow:0 1px 5px #0002}
+#rs .rsn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+#rs small{opacity:.7;white-space:nowrap}
+#rs .vial{position:relative;width:46px;height:9px;flex:none;border:1.5px solid #6d8f9a;border-left-width:3px;border-radius:2px 6px 6px 2px;background:#fff6;overflow:hidden}
+#rs .vial i{display:block;height:100%;background:linear-gradient(90deg,#9be07a,#4fc3d8);box-shadow:inset 0 2px 0 #fff8;transition:width .5s}
+@media (max-width:700px){#rs .rsn{display:none}}
+/* une recherche peut être lancée : le bouton du labo luit doucement, sans pastille */
+#bLab.ready{animation:labglow 2.6s ease-in-out infinite}
+@keyframes labglow{0%,100%{box-shadow:0 2px 8px #0003}50%{box-shadow:0 0 0 3px #f3d27a,0 0 14px 4px #f3d27a99}}
+#pol.low{color:#8a5a2a;font-weight:bold}
+
+/* 📜 Recettes : des pastilles par origine, une fiche dépliée sous la pastille choisie */
+.rgh{margin:14px 0 6px;font-size:14px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchips button,.rchips .chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:5px 10px 5px 7px;border-radius:999px;background:#f1ebd8;box-shadow:none}
+.rchips button span{font-size:16px}
+.rchips button.on{background:#f3d27a;box-shadow:0 1px 4px #0002}
+.rchips .chip.lock{opacity:.5}
+.rcard{margin:8px 0 2px;background:#fffdf6;border:1px solid #e6dcc4;border-radius:14px;padding:10px 12px;animation:fadein .25s}
+.rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rtop .em{font-size:26px}.rtop b{font-size:16px}.rval{margin-left:auto;font-size:12px;opacity:.7}
+.rrow{margin-top:8px;border-top:1px dashed #e0d5ba;padding-top:6px}.rrow>small{display:block;font-size:11px;opacity:.6;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.rl{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.5}.rl b{white-space:nowrap}
+.rl.wrap{flex-wrap:wrap;justify-content:flex-start;gap:4px 12px}
+.rleft{font-size:12.5px;opacity:.65;margin:12px 0 0}
+
+/* bouton de la vue des racines, allumé */
+#bRoots.on{background:#1d2a2a;color:#bfffe6;box-shadow:0 0 0 2px #6fffd2,0 0 14px #6fffd2aa}
+
+/* file de recherches */
+.rqline{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:2px 0 8px}
+.rqline small{opacity:.7;margin-right:2px}
+.rqline button{font-size:12px;padding:3px 9px;border-radius:999px;background:#f6ecd0;box-shadow:none}
+.rqline button i{font-style:normal;opacity:.5;margin-left:3px}
+.tn.qd .ic{background:#fffaf0;box-shadow:0 0 0 2px #e9b44c;outline:2px dashed #e9b44c;outline-offset:3px}
+.rl .rdet{display:block;font-size:11.5px;opacity:.7;line-height:1.35;margin:1px 0 3px}
+
+/* tableau des accords */
+.accords{display:flex;flex-direction:column;gap:5px}
+.acc{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;background:#f6f0df;border-radius:10px;padding:5px 10px}
+.acc b{font-size:14px}.acc .sps{font-size:20px;letter-spacing:2px}.acc .sps i{font-style:normal}.acc small{opacity:.7;white-space:nowrap}
+/* vignettes peintes de la barre (toolIcon) */
+img.ti{width:30px;height:30px;display:block;margin:0 auto;filter:drop-shadow(0 1px 1px #0002)}
+#actions img.ti{width:30px;height:30px}
+#tray .ttabs img.ti{width:20px;height:20px;display:inline-block;vertical-align:-5px;margin:0}
+@media (max-width:640px){ img.ti{width:28px;height:28px} #actions img.ti{width:28px;height:28px} }
+/* dessins du jeu dans le texte de l'interface (iem, sem, tem, bem) */
+img.ie{width:1.35em;height:1.35em;vertical-align:-.32em;display:inline-block;margin:0 .05em}
+.tn .ic img.ie{width:30px;height:30px;vertical-align:middle}
+.brs button img.ie,.labnav button img.ie{width:24px;height:24px}
+.tdh .em img.ie,.rtop .em img.ie{width:34px;height:34px}
+#fl img.ie{width:1.25em;height:1.25em;margin-right:.1em}
+.tn .ext img.ie{width:16px;height:16px}
+.tn .ic em img.ie{width:15px;height:15px;vertical-align:middle}
+.tier img.ie{width:1.1em;height:1.1em}
+.sp > .em img.ie{width:40px;height:40px;vertical-align:middle}
+.pick img.ie{width:28px;height:28px;vertical-align:middle}
+.slot .em img.ie{width:30px;height:30px}
+/* Carnet de labo : une page de journal, l'objectif en cours au centre */
+.carnet{display:flex;flex-direction:column;gap:10px}
+.carnet h2{margin:0;font-size:22px}
+.carnet .cchap{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.carnet .cjour{margin:0;font-style:italic;line-height:1.5;padding:10px 14px;border-left:3px solid var(--accent);background:#0000000a;border-radius:0 10px 10px 0}
+.carnet .cgoal{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:#ffffff8c;box-shadow:0 1px 6px #0002}
+.carnet .cico img.ie{width:56px;height:56px;vertical-align:middle}
+.carnet .cbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.carnet .cbody b{font-size:16px}
+.carnet .cbody small{opacity:.7}
+.carnet .pb{height:8px;border-radius:99px;background:#0000001a;overflow:hidden}
+.carnet .pb i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.carnet .ctip{margin:0;line-height:1.5}
+.carnet .cgo{display:flex}
+.carnet .cdone{margin:0;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.carnet .cdone span{white-space:nowrap}
+.carnet .cdone img.ie{width:18px;height:18px}
+.carnet .cnext{margin:0}
+/* arbre des recherches : les nœuds ne bougent pas au survol ; un halo doré les signale (survol, sélection) */
+.tn:hover,.tn:active{transform:translate(-50%,-24px)}
+.tn .ic{transition:box-shadow .15s}
+.tn:hover .ic{box-shadow:0 0 0 2px #e9b44c,0 0 0 6px #f3d27a66,0 0 14px #f3d27a}
+.tn.sel .ic{transform:none;outline:none;box-shadow:0 0 0 2.5px #d29a3a,0 0 0 7px #f3d27a80,0 0 18px #e9b44c}
+.tn:hover small,.tn.sel small{font-weight:bold}
+.grid.vit .sp i{display:block;margin:4px 0}
+img.grs{width:44px;height:44px;display:block;margin:0 auto 2px}
+.rchips button:has(img.grs){display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px}
+/* fiche éclair d'une ressource (touchez son dessin dans une fenêtre) */
+img[data-it]{cursor:help}
+#rpop{position:sticky;bottom:0;z-index:5;margin-top:10px;padding:10px 12px;background:#fffcf3;border-radius:14px;box-shadow:0 4px 22px #0004;border:1px solid #0001}
+#rpop .rpx{float:right;padding:2px 9px;margin:-2px -4px 0 6px;font-size:13px}
+#rpop .rcard{margin:0;border:none;box-shadow:none;background:none;padding:0}
+/* Serre de pollinisation et Fil mélodique */
+.combos{display:flex;flex-direction:column;gap:6px}
+.combos button{display:flex;flex-wrap:wrap;align-items:center;gap:4px;justify-content:flex-start;text-align:left}
+.combos button small{flex-basis:100%;opacity:.7;font-size:12px}
+.filboard{max-width:440px;margin:6px auto}
+#filsvg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.fscore{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.fnotes{display:inline-flex;align-items:center;gap:4px}
+.fnotes img.ie{width:26px;height:26px}
+.fnotes i{font-style:normal;border:1.5px dashed #7b5a3a;border-radius:99px;padding:1px 7px;font-size:13px;opacity:.7}
+.fnotes i.a.on{background:#e0a52a;border:1.5px solid #e0a52a;color:#fff6e6;opacity:1}
+.fnotes i.b.on{background:#2f9aa0;border:1.5px solid #2f9aa0;color:#fff6e6;opacity:1}
+.filtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+/* Jardin vivant : les trois graines d'un croisement */
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.picks button{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:8px}
+.picks .pem img.ie{width:56px;height:56px}
+.picks small{font-size:12px;opacity:.8;line-height:1.3}
+.combos img.ie{width:26px;height:26px;vertical-align:middle}
+.cico img.ie+img.ie{margin-left:-14px}
+@media (max-width:520px){ .picks{grid-template-columns:minmax(0,1fr)} }
+
+/* barre de vitesse : trois boutons sur le bord gauche */
+#spdbar{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:999px;background:var(--paper);box-shadow:0 2px 10px #0003;z-index:5}
+#spdbar button{width:34px;height:34px;padding:0;border-radius:50%;font-size:12px;letter-spacing:-2px;box-shadow:none;background:transparent}
+#spdbar button.on{background:#e8c56a;color:#3a2a10}
+
+/* la sève du tronc (1.13) : une jauge sans chiffre, qui pulse quand quelque chose pousse */
+#sapbar{display:inline-block;vertical-align:middle;width:74px;height:9px;border-radius:99px;background:#0000001f;overflow:hidden;margin-left:4px}
+#sapbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9fd46a,#d8f08a);transition:width .6s}
+#title.growing #sapbar i{animation:sap 1.1s ease-in-out infinite}
+@keyframes sap{50%{filter:brightness(1.3)}}
