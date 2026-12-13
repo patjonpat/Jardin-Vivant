@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Les lieux peints du Jardin vivant</title>
+<meta name="claude:search" content="Maquette jouable des huit lieux peints d'un jeu de jardin : prairie, Ténèbres, marais, chaud, froid, grottes de glace, terres blessées et désert. On passe d'un lieu à l'autre, du jour à la nuit, on fait naître la prairie d'un geste et on plante des fleurs qui grandissent. Décors peints vus en trois quarts, lumières qui s'allument la nuit.">
+<style>
+:root{--ink:#f4ecdc;--mute:#cbbfa8;--bar:rgba(28,24,20,.82);--acc:#e6b85c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1712;color:var(--ink);font:15px/1.45 Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas#c.paint{cursor:crosshair}
+.bar{position:fixed;left:0;right:0;background:var(--bar);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:2}
+#top{top:0;padding:8px 10px 6px}
+#top h1{font-size:16px;margin:0 0 6px;font-weight:normal;letter-spacing:.02em;color:var(--mute)}
+#top h1 b{color:var(--ink);font-weight:normal}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer}
+button:hover{background:rgba(255,255,255,.13)}
+button.on{background:var(--acc);color:#231a0c;border-color:var(--acc)}
+#bot{bottom:0;padding:6px 10px 8px}
+#pal button{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px}
+#pal img{width:30px;height:30px;object-fit:contain}
+#pal .txt{padding:5px 12px}
+#moments{margin-top:6px}
+#info{position:fixed;left:10px;max-width:420px;z-index:2;background:var(--bar);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink)}
+#info h2{margin:0 0 4px;font-size:17px;font-weight:normal}
+#info p{margin:0;color:var(--mute)}
+#info .x{float:right;background:none;border:none;padding:0 2px;color:var(--mute);font-size:18px}
+#card{position:fixed;right:10px;max-width:340px;z-index:3;background:rgba(32,27,22,.94);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;display:none}
+#card h3{margin:0 0 2px;font-weight:normal;font-size:17px}
+#card .m{color:var(--acc);font-size:13px;margin-bottom:6px}
+#card p{margin:0 0 6px;color:var(--mute);font-size:14px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;color:var(--mute);background:#1b1712;transition:opacity .3s}
+@media (max-width:600px){#info{max-width:none;right:10px;font-size:13px}#top h1{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar" id="top">
+ <h1><b>Les lieux peints</b> · le Jardin vivant</h1>
+ <div class="row" id="tabs"></div>
+ <div class="row" id="moments"></div>
+</div>
+<div id="info"><button class="x" id="infoX" aria-label="Fermer">×</button><h2 id="iT"></h2><p id="iP"></p></div>
+<div id="card"></div>
+<div id="hint"></div>
+<div class="bar" id="bot"><div class="row" id="pal"></div></div>
+<div id="load">Chargement des lieux…</div>
+<script src="data.js"></script>
+<script src="lieux.js"></script>
+<script>
+"use strict";
+const CS=64,PK=1.6, DPR=Math.min(2,window.devicePixelRatio||1);
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const IMG={};
+const PACKS={};function pack(n){if(!PACKS[n])PACKS[n]=new Promise(ok=>{const sc=document.createElement('script');sc.src='a-'+n+'.js';sc.onload=ok;sc.onerror=()=>{console.warn('paquet manquant',n);ok()};document.head.appendChild(sc)});return PACKS[n]}
+function img(src){if(!IMG[src]){IMG[src]=new Promise((ok)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{console.warn('image manquante',src);ok(null)};i.src=(window.ASSET&&ASSET[src])||src});}return IMG[src];}
+let rng;function seed(s){let a=s>>>0;rng=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+const ALL=Object.keys(FICHES);
+const pieceSrc=(uni,b,i)=>`pieces/${uni}/${BOARDS[uni][b]}/${String(i).padStart(2,'0')}.webp`;
+const pieceDim=(uni,b,i)=>DIMS[`${uni}/${BOARDS[uni][b]}/${String(i).padStart(2,'0')}`]||[64,64];
+const solSrc=(uni,n)=>`sols/${uni}/${n}.webp`;
+const plSrc=(sp,n)=>`plantes/${sp}/${n}.webp`;
+
+// ---------- état ----------
+let L=null,S=null; // lieu, scène
+const cam={x:0,y:0,z:1};
+let mode=0,modeT=0;            // 0 jour, .5 crépuscule, 1 nuit
+let tool=null;                 // null regarder, 'prairie', ou une espèce
+let time=0;
+
+// ---------- sols ----------
+function patCanvas(tile,W,H,ox,oy){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const p=g.createPattern(tile,'repeat');g.translate(-ox,-oy);g.fillStyle=p;g.fillRect(ox,oy,W,H);return c}
+function blobMask(W,H,cx,cy,r,rnd){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const n=14;for(let i=0;i<n;i++){const a=rnd()*6.283,d=rnd()*r*.5,x=(cx+Math.cos(a)*d)*CS,y=(cy+Math.sin(a)*d*.8)*CS,rr=r*(.45+rnd()*.35)*CS;
+  const gr=g.createRadialGradient(x,y,rr*.35,x,y,rr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ return c}
+async function buildGround(){
+ const W=L.W*CS,H=L.H*CS,uni=L.k;const G=document.createElement('canvas');G.width=W;G.height=H;const g=G.getContext('2d');
+ const base=await img(solSrc(uni,L.base));g.fillStyle=g.createPattern(base,'repeat');g.fillRect(0,0,W,H);
+ for(const [n,x,y,r] of L.patches){const t=await img(solSrc(uni,n));if(!t)continue;
+  const P=patCanvas(t,W,H,rng()*600,rng()*600),pg=P.getContext('2d');pg.setTransform(1,0,0,1,0,0);pg.globalCompositeOperation='destination-in';pg.drawImage(blobMask(W,H,x,y,r,rng),0,0);g.drawImage(P,0,0)}
+ S.G0=G;S.G=G;
+ if(L.prairie){S.rep=patCanvas(await img(solSrc(uni,'b-reprise-1')),W,H,130,70);S.viv=patCanvas(await img(solSrc(uni,'d-prairie-vivante')),W,H,40,210);
+  S.life=new Float32Array(L.W*L.H);S.want=new Float32Array(L.W*L.H);
+  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const d=Math.hypot(x+.5-15.5,(y+.5-11)*1.15);if(d<4.2){S.life[y*L.W+x]=1;S.want[y*L.W+x]=1}}
+  S.G=document.createElement('canvas');S.G.width=W;S.G.height=H;S.dirty=true;}
+}
+function prairieGround(){
+ const W=L.W*CS,H=L.H*CS,g=S.G.getContext('2d');g.globalCompositeOperation='source-over';g.drawImage(S.G0,0,0);
+ const k=4,m1=document.createElement('canvas');m1.width=L.W*k;m1.height=L.H*k;const m2=document.createElement('canvas');m2.width=m1.width;m2.height=m1.height;
+ const a=m1.getContext('2d'),b=m2.getContext('2d');
+ for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const v=S.life[y*L.W+x];if(v<=0.01)continue;
+  const j=hashStr(x+','+y),ox=((j&15)/15-.5)*1.4,oy=(((j>>4)&15)/15-.5)*1.4;
+  const cx=(x+.5+ox*.3)*k,cy=(y+.5+oy*.3)*k,r=k*1.25;
+  let gr=a.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,v*2.2)})`);gr.addColorStop(1,'rgba(0,0,0,0)');a.fillStyle=gr;a.fillRect(cx-r,cy-r,r*2,r*2);
+  const w=Math.max(0,Math.min(1,(v-.45)*2.2));if(w>0){gr=b.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(0,0,0,${w})`);gr.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=gr;b.fillRect(cx-r,cy-r,r*2,r*2)}}
+ for(const [src,m] of [[S.rep,m1],[S.viv,m2]]){const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d');tg.drawImage(src,0,0);tg.globalCompositeOperation='destination-in';tg.imageSmoothingQuality='high';tg.drawImage(m,0,0,W,H);g.drawImage(t,0,0)}
+ S.dirty=false;
+}
+
+// ---------- pièces ----------
+function foot(o){const w=o.w,h=o.h;if(o.flat)return[o.x-w*.46,o.y-h*.9,o.x+w*.46,o.y];return[o.x-w*.4,o.y-Math.min(h*.45,w*.38),o.x+w*.4,o.y]}
+const hit=(a,b,m=0)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m;
+async function addPiece(b,i,x,y,opt={}){const uni=L.k,[w0,h0]=pieceDim(uni,b,i),sc=opt.s||1,w=w0*sc,h=h0*sc;const o={kind:'piece',src:pieceSrc(uni,b,i),x:x*CS,y:y*CS,w,h,flat:!!opt.flat,z:opt.z};o.im=await img(o.src);o.ft=foot(o);S.objs.push(o);return o}
+async function buildScene(){
+ const uni=L.k;S.objs=[];S.lits=[];S.plants=[];
+ for(const [b,i,x,y,opt] of (L.fixed||[]))await addPiece(b,i,x,y,opt||{});
+ for(const [b,off,on,x,y,col,opt={}] of (L.lit||[])){const o=await addPiece(b,off,x,y,opt);o.kind='lit';o.im2=await img(pieceSrc(uni,b,on));o.col=col;o.r=(opt.r||2)*CS;o.on=0;o.force=null;S.lits.push(o)}
+ for(const p of L.plantes)addPlant(p[0],p[1]*CS,p[2]*CS,p[3]);
+ const busy=()=>S.objs.map(o=>o.ft).concat(S.plants.map(p=>p.ft));
+ for(const [b,idx,n,opt={}] of (L.fill||[])){let placed=0,tries=0;
+  while(placed<n&&tries<n*60){tries++;const i=idx[Math.floor(rng()*idx.length)],[w,h]=pieceDim(uni,b,i);
+   let x,y;if(opt.zone){const a=rng()*6.283,d=Math.sqrt(rng())*opt.zone[2];x=opt.zone[0]+Math.cos(a)*d;y=opt.zone[1]+Math.sin(a)*d*.8}else{x=1+rng()*(L.W-2);y=1.2+rng()*(L.H-1.4)}
+   const o={x:x*CS,y:y*CS,w,h,flat:!!opt.flat};const f=foot(o);
+   if(f[0]<0||f[2]>L.W*CS||f[1]<0||f[3]>L.H*CS)continue;
+   if(busy().some(z=>hit(f,z,10)))continue;
+   await addPiece(b,i,x,y,opt);placed++}}
+ for(const o of S.objs)o.d=o.z!=null?o.z*CS:o.y;
+}
+
+// ---------- plantes ----------
+function addPlant(sp,x,y,st,grow){const p={sp,x,y,st,prev:null,fade:1,ph:rng()*6.28,born:time,grow:!!grow,next:grow?time+4:0,open:0};
+ p.ft=[x-30,y-18,x+30,y];S.plants.push(p);for(let s=1;s<=5;s++)plImgs(sp,s);return p}
+const PLC={};
+function plImgs(sp,s){const k=sp+s;if(PLC[k])return PLC[k];const r={};PLC[k]=r;
+ for(const n of PLIDX[sp]){if(n==='stade-'+s||n.startsWith('stade-'+s+'_'))img(plSrc(sp,n)).then(i=>{r[n.slice(String('stade-'+s).length+1)||'base']=i})}return r}
+function drawSprite(im,p,a,bend){if(!im)return;ctx.globalAlpha=a;const s=PK,x=p.x-64*s,y=p.y-120*s;
+ if(Math.abs(bend)<.05){ctx.drawImage(im,x,y,128*s,128*s);return}
+ for(let r=0;r<120;r+=8){const hgt=1-(r+4)/120,off=bend*s*hgt*hgt;ctx.drawImage(im,0,r*2,256,16,x+off,y+r*s,128*s,8.6*s)}
+ ctx.drawImage(im,0,240,256,16,x,y+120*s,128*s,8*s)}
+function plantLight(p,N){const sp=p.sp;
+ if(sp==='lanterne'&&p.st>=3)return[N>.3?1:.0,'#ffc870',3];
+ if(sp==='heliante'&&L.amb)return[.7,'#fff1c0',2.2];
+ if(sp==='clavaire')return[N*(.55+.45*Math.sin(time*1.3+p.x*.01)),'#a6ffd8',1.1];
+ if(sp==='tisseuse')return[N*.8,'#c9a2ff',1.3];
+ if(sp==='perliere'&&p.st>=3)return[N*.6,'#efe6ff',.9];
+ if(sp==='flammeche')return[.25+N*.6,'#ff9a50',1.3];
+ if(sp==='coussinet-de-neige')return[N*.35,'#ff9860',.9];
+ return null}
+function drawPlant(p,N){const f=FICHES[p.sp]||{souple:.3};
+ const wind=Math.sin(time*.9+p.ph)*.6+Math.sin(time*2.3+p.ph*2)*.25;const bend=wind*f.souple*7;
+ const br=1+Math.sin(time*1.4+p.ph)*.012;
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(br,1/br);ctx.translate(-p.x,-p.y);
+ const draw=(st,a)=>{const I=plImgs(p.sp,st);let base=I.base;
+  if(p.sp==='fleur-de-cendre'&&st===5&&I.ferme){drawSprite(base,p,a*(1-N),bend);drawSprite(I.ferme,p,a*N,bend);}
+  else if(p.sp==='rose-des-sables'&&st===5&&I.ouverte){drawSprite(base,p,a*(1-p.open),bend);drawSprite(I.ouverte,p,a*p.open,bend)}
+  else drawSprite(base,p,a,bend);
+  const lay=I.lanternes||I.perles||I.pointes||I.flammes;
+  if(lay){let la=0;if(p.sp==='lanterne')la=N>.3?1:0;else if(p.sp==='clavaire')la=N*(.5+.5*Math.sin(time*1.3+p.x*.01));else if(p.sp==='flammeche')la=.35+.6*N;else la=N*.9;
+   if(la>.01)drawSprite(lay,p,a*la,bend)}};
+ if(p.prev&&p.fade<1)draw(p.prev,1-p.fade);draw(p.st,p.prev?p.fade:1);
+ ctx.restore();ctx.globalAlpha=1}
+
+// ---------- caméra ----------
+function resize(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;S&&clampCam()}
+function viewH(){return innerHeight}
+function fit(){const W=L.W*CS,H=L.H*CS;const top=$('top').offsetHeight,bot=$('bot').offsetHeight;const vh=innerHeight-top-bot;
+ cam.z=Math.min(innerWidth/W,vh/H)*1.02;if(innerWidth<700)cam.z=Math.max(cam.z,vh/H);cam.x=W/2;cam.y=H/2-(top-bot)/2/cam.z;clampCam()}
+function clampCam(){const W=L.W*CS,H=L.H*CS;cam.z=Math.max(.25,Math.min(3,cam.z));const hw=innerWidth/2/cam.z,hh=innerHeight/2/cam.z;
+ cam.x=W<hw*2?W/2:Math.max(hw,Math.min(W-hw,cam.x));cam.y=H<hh*2?H/2:Math.max(hh-80/cam.z,Math.min(H-hh+80/cam.z,cam.y))}
+const toWorld=(sx,sy)=>[(sx-innerWidth/2)/cam.z+cam.x,(sy-innerHeight/2)/cam.z+cam.y];
+
+// ---------- rendu ----------
+const OV=document.createElement('canvas'),ov=OV.getContext('2d');
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+ if(!S||!S.ready){requestAnimationFrame(frame);return}
+ modeT+=(mode-modeT)*Math.min(1,dt*1.8);const N=modeT;
+ // prairie qui pousse
+ if(S.life){let ch=false;for(let i=0;i<S.life.length;i++){if(S.life[i]<S.want[i]){S.life[i]=Math.min(S.want[i],S.life[i]+dt*.28);ch=true}}if(ch)S.dirty=true;
+  if(S.dirty&&(!S.lastG||now-S.lastG>120)){prairieGround();S.lastG=now}}
+ // plantes qui grandissent
+ for(const p of S.plants){if(p.fade<1)p.fade=Math.min(1,p.fade+dt*.8);if(p.grow&&p.st<5&&time>p.next){p.prev=p.st;p.st++;p.fade=0;p.next=time+5}
+  p.open+=((p.openUntil>time?1:0)-p.open)*Math.min(1,dt*1.5)}
+ for(const o of S.lits){const want=o.force!=null?o.force:(N>.6?1:0);o.on+=(want-o.on)*Math.min(1,dt*1.2)}
+ const W=cv.width,H=cv.height;
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#120f0c';ctx.fillRect(0,0,W,H);
+ const z=cam.z*DPR;ctx.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);ctx.imageSmoothingQuality='high';
+ ctx.drawImage(S.G,0,0);
+ const flats=S.objs.filter(o=>o.flat).sort((a,b)=>a.d-b.d);
+ for(const o of flats)drawPiece(o);
+ const ups=S.objs.filter(o=>!o.flat).map(o=>({d:o.d,o})).concat(S.plants.map(p=>({d:p.y,p}))).sort((a,b)=>a.d-b.d);
+ for(const e of ups){if(e.o)drawPiece(e.o);else drawPlant(e.p,N)}
+ // lumière
+ const amb=L.amb||0,dark=1-(1-amb)*(1-N*.82);const lights=[];
+ for(const [x,y,r,i] of (L.lights||[]))lights.push([x*CS,y*CS,r*CS,i*(1-N*.9),'#fff2d0']);
+ for(const o of S.lits)if(o.on>.02)lights.push([o.x,o.y-(o.flat?o.h*.45:o.h*.35),o.r,o.on,o.col]);
+ for(const p of S.plants){const l=plantLight(p,N);if(l&&l[0]>.02)lights.push([p.x,p.y-60,l[2]*CS*(p.st/5*.6+.4),l[0],l[1]])}
+ if(dark>.01){if(OV.width!==W||OV.height!==H){OV.width=W;OV.height=H}
+  ov.setTransform(1,0,0,1,0,0);ov.globalCompositeOperation='source-over';ov.clearRect(0,0,W,H);ov.fillStyle=`rgba(18,22,50,${dark})`;ov.fillRect(0,0,W,H);
+  ov.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);ov.globalCompositeOperation='destination-out';
+  for(const [x,y,r,i] of lights){const g=ov.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${i*.95})`);g.addColorStop(.55,`rgba(0,0,0,${i*.55})`);g.addColorStop(1,'rgba(0,0,0,0)');ov.fillStyle=g;ov.fillRect(x-r,y-r,2*r,2*r)}
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(OV,0,0);
+  ctx.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);ctx.globalCompositeOperation='screen';
+  for(const [x,y,r,i,c] of lights){const g=ctx.createRadialGradient(x,y,0,x,y,r*.8);g.addColorStop(0,hexA(c,.32*i*Math.max(.35,dark)));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}}
+ const warm=.32*(1-Math.abs(2*N-1));if(warm>.01){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(232,160,120,${warm})`;ctx.fillRect(0,0,W,H)}
+ ctx.globalCompositeOperation='source-over';
+ if(tool&&S.hover){ctx.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);const [x,y]=S.hover;ctx.strokeStyle=tool==='prairie'?'rgba(220,240,170,.7)':'rgba(255,230,170,.7)';ctx.lineWidth=2/cam.z;ctx.beginPath();ctx.ellipse(x,y,tool==='prairie'?CS*1.6:26,tool==='prairie'?CS*1.2:12,0,0,6.283);ctx.stroke()}
+ requestAnimationFrame(frame)}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function drawPiece(o){const x=o.x-o.w/2,y=o.y-o.h;if(o.kind==='lit'){ctx.drawImage(o.im,x,y,o.w,o.h);if(o.on>.01&&o.im2){ctx.globalAlpha=o.on;ctx.drawImage(o.im2,x,y,o.w,o.h);ctx.globalAlpha=1}}else if(o.im)ctx.drawImage(o.im,x,y,o.w,o.h)}
+
+// ---------- gestes ----------
+let drag=null,pinch=null;const ptrs=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z};drag=null;return}
+ drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,paint:tool==='prairie'};if(drag.paint)paintAt(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{const w=toWorld(e.clientX,e.clientY);if(S)S.hover=w;
+ if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];cam.z=pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d;clampCam();return}
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;
+ if(drag.paint){paintAt(e.clientX,e.clientY);return}
+ if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}});
+function up(e){ptrs.delete(e.pointerId);if(pinch&&ptrs.size<2){pinch=null;drag=null;return}
+ if(drag&&!drag.moved&&!drag.paint)tap(e.clientX,e.clientY);drag=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=toWorld(e.clientX,e.clientY);cam.z*=Math.exp(-e.deltaY*.0015);clampCam();
+ const [nx,ny]=toWorld(e.clientX,e.clientY);cam.x+=wx-nx;cam.y+=wy-ny;clampCam()},{passive:false});
+function paintAt(sx,sy){if(!S.life)return;const [x,y]=toWorld(sx,sy);const cx=x/CS,cy=y/CS;
+ for(let j=Math.floor(cy-2);j<=cy+2;j++)for(let i=Math.floor(cx-2);i<=cx+2;i++){if(i<0||j<0||i>=L.W||j>=L.H)continue;
+  const d=Math.hypot(i+.5-cx,(j+.5-cy)*1.25);if(d<1.7)S.want[j*L.W+i]=1}}
+function tap(sx,sy){const [x,y]=toWorld(sx,sy);hideCard();
+ if(tool&&tool!=='prairie'){const f=[x-30,y-18,x+30,y];
+  if(x<20||y<30||x>L.W*CS-20||y>L.H*CS-4)return;
+  if(S.plants.some(p=>hit(f,p.ft,4))){hint('Trop près d\'une autre plante.');return}
+  if(S.objs.some(o=>!o.flat&&hit(f,o.ft,-6))){hint('Il y a déjà quelque chose ici.');return}
+  addPlant(tool,x,y,1,true);hint(`${FICHES[tool].nom} est plantée : elle grandit sous vos yeux.`);return}
+ // regarder
+ let best=null,bd=1e9;for(const p of S.plants){const d=Math.hypot(p.x-x,(p.y-55-y)*.8);if(d<60&&d<bd){bd=d;best=p}}
+ if(best){showCard(best);return}
+ for(const o of [...S.lits].reverse()){if(x>o.x-o.w/2&&x<o.x+o.w/2&&y>o.y-o.h&&y<o.y){o.force=o.on>.5?0:1;hint(o.force?'Ça s\'allume.':'Ça s\'éteint.');return}}
+}
+function showCard(p){const f=FICHES[p.sp];if(p.sp==='rose-des-sables'&&p.st===5){p.openUntil=time+8}
+ const c=$('card');c.innerHTML=`<h3>${f.nom}</h3><div class="m">${f.milieu} · stade ${p.st} sur 5</div><p>${f.desc}</p><p>${f.vie}</p>`+(p.sp==='rose-des-sables'&&p.st===5?'<p><i>Une averse passe : elle s\'ouvre.</i></p>':'');
+ c.style.display='block';c.style.top=($('top').offsetHeight+10)+'px'}
+function hideCard(){$('card').style.display='none'}
+let hintT;function hint(t){const h=$('hint');h.textContent=t;h.style.opacity=1;h.style.bottom=($('bot').offsetHeight+12)+'px';clearTimeout(hintT);hintT=setTimeout(()=>h.style.opacity=0,2200)}
+
+// ---------- interface ----------
+function buildUI(){const tabs=$('tabs');tabs.innerHTML='';
+ for(const l of LIEUX){const b=document.createElement('button');b.textContent=l.nom;b.dataset.k=l.k;b.onclick=()=>go(l.k);tabs.appendChild(b)}
+ const m=$('moments');m.innerHTML='';[['Jour',0],['Crépuscule',.5],['Nuit',1]].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{mode=v;for(const x of m.children)x.classList.toggle('on',x===b);for(const o of S.lits)o.force=null};if(v===mode)b.classList.add('on');m.appendChild(b)})}
+function buildPal(){const pal=$('pal');pal.innerHTML='';
+ const mk=(label,val,icon)=>{const b=document.createElement('button');if(icon){const i=document.createElement('img');i.dataset.src=icon;i.alt='';b.appendChild(i)}else b.className='txt';b.appendChild(document.createTextNode(label));
+  b.onclick=()=>{if(val==='?info'){showInfo();placeInfo();return}tool=val;for(const x of pal.children)x.classList.toggle('on',x===b);cv.classList.toggle('paint',!!val);
+   if(val==='prairie')hint('Passez sur le sol nu pour faire naître la prairie.');else if(val)hint(`Touchez le sol pour planter : ${FICHES[val].nom}.`)};
+  if(tool===val)b.classList.add('on');pal.appendChild(b)};
+ mk('Regarder',null);mk('?','?info');if(L.prairie)mk('Faire naître la prairie','prairie');
+ const sp=L.palette==='toutes'?ALL:L.palette;for(const s of sp)mk(FICHES[s].nom,s,plSrc(s,'stade-5'));pack('plantes').then(()=>{for(const i of pal.querySelectorAll('img'))if(ASSET[i.dataset.src])i.src=ASSET[i.dataset.src]})}
+function placeInfo(){$('info').style.top=($('top').offsetHeight+10)+'px'}
+async function go(k){$('load').style.opacity=1;$('load').style.display='flex';tool=null;hideCard();
+ L=LIEUX.find(l=>l.k===k);S={objs:[],plants:[],lits:[]};seed(hashStr(k)+7);
+ for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.k===k);
+ $('iT').textContent=L.nom;$('iP').textContent=L.texte;showInfo();
+ buildPal();placeInfo();
+ $('load').textContent='Chargement de « '+L.nom+' »…';await Promise.all([pack(k),pack('plantes')]);if(L.k!==k)return;
+ await buildGround();await buildScene();
+ const tmp=S;await Promise.all(Object.values(IMG));if(tmp!==S)return;
+ fit();S.ready=true;$('load').style.opacity=0;setTimeout(()=>$('load').style.display='none',300);
+ history.replaceState(null,'','#'+k)}
+$('infoX').onclick=()=>$('info').style.display='none';
+let infoT;function showInfo(){$('info').style.display='block';clearTimeout(infoT);infoT=setTimeout(()=>$('info').style.display='none',9000)}
+addEventListener('resize',()=>{resize();placeInfo()});
+buildUI();resize();
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(LIEUX.some(l=>l.k===k)&&(!L||L.k!==k))go(k)});
+const start=(location.hash||'').slice(1);go(LIEUX.some(l=>l.k===start)?start:'prairie');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
