@@ -83,7 +83,7 @@ function blobMask(W,H,cx,cy,r,rnd){const c=document.createElement('canvas');c.wi
   const gr=g.createRadialGradient(x,y,rr*.35,x,y,rr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
  return c}
 async function buildGround(){
- const W=L.W*CS,H=L.H*CS,uni=L.k;const G=document.createElement('canvas');G.width=W;G.height=H;const g=G.getContext('2d');
+ const W=L.W*CS,H=L.H*CS,uni=L.uni||L.k;const G=document.createElement('canvas');G.width=W;G.height=H;const g=G.getContext('2d');
  const base=await img(solSrc(uni,L.base));g.fillStyle=g.createPattern(base,'repeat');g.fillRect(0,0,W,H);
  for(const [n,x,y,r] of L.patches){const t=await img(solSrc(uni,n));if(!t)continue;
   const P=patCanvas(t,W,H,rng()*600,rng()*600),pg=P.getContext('2d');pg.setTransform(1,0,0,1,0,0);pg.globalCompositeOperation='destination-in';pg.drawImage(blobMask(W,H,x,y,r,rng),0,0);g.drawImage(P,0,0)}
@@ -109,9 +109,9 @@ function prairieGround(){
 // ---------- pièces ----------
 function foot(o){const w=o.w,h=o.h;if(o.flat)return[o.x-w*.46,o.y-h*.9,o.x+w*.46,o.y];return[o.x-w*.4,o.y-Math.min(h*.45,w*.38),o.x+w*.4,o.y]}
 const hit=(a,b,m=0)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m;
-async function addPiece(b,i,x,y,opt={}){const uni=L.k,[w0,h0]=pieceDim(uni,b,i),sc=opt.s||1,w=w0*sc,h=h0*sc;const o={kind:'piece',src:pieceSrc(uni,b,i),x:x*CS,y:y*CS,w,h,flat:!!opt.flat,z:opt.z};o.im=await img(o.src);o.ft=foot(o);S.objs.push(o);return o}
+async function addPiece(b,i,x,y,opt={}){const uni=L.uni||L.k,[w0,h0]=pieceDim(uni,b,i),sc=opt.s||1,w=w0*sc,h=h0*sc;const o={kind:'piece',src:pieceSrc(uni,b,i),x:x*CS,y:y*CS,w,h,flat:!!opt.flat,z:opt.z};o.im=await img(o.src);o.ft=foot(o);S.objs.push(o);return o}
 async function buildScene(){
- const uni=L.k;S.objs=[];S.lits=[];S.plants=[];
+ const uni=L.uni||L.k;S.objs=[];S.lits=[];S.plants=[];
  for(const p of L.plantes)addPlant(p[0],p[1]*CS,p[2]*CS,p[3]);
  const busy=()=>S.objs.map(o=>o.ft).concat(S.plants.map(p=>p.ft));
  const pick=a=>Array.isArray(a)?a[Math.floor(rng()*a.length)]:a;
@@ -270,7 +270,7 @@ async function go(k){$('load').style.opacity=1;$('load').style.display='flex';to
  for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.k===k);
  $('iT').textContent=L.nom;$('iP').textContent=L.texte;showInfo();
  buildPal();placeInfo();
- $('load').textContent='Chargement de « '+L.nom+' »…';await Promise.all([pack(k),pack('plantes')]);if(L.k!==k)return;
+ $('load').textContent='Chargement de « '+L.nom+' »…';await Promise.all([pack(L.uni||k),pack('plantes')]);if(L.k!==k)return;
  await buildGround();await buildScene();
  const tmp=S;await Promise.all(Object.values(IMG));if(tmp!==S)return;
  fit();S.ready=true;$('load').style.opacity=0;setTimeout(()=>$('load').style.display='none',300);
