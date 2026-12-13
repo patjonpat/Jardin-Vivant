@@ -5,3 +5,5 @@ const PLIDX={"calaminaire":["stade-1","stade-2","stade-3","stade-4","stade-5"],"
 Object.assign(DIMS,{"prairie/decors-b1/00": [167, 73], "prairie/decors-b1/01": [173, 72], "prairie/decors-b1/02": [150, 128], "prairie/decors-b1/03": [158, 120], "prairie/decors-b1/04": [174, 67], "prairie/decors-b1/05": [178, 71], "prairie/decors-b1/06": [191, 74], "prairie/decors-b1/07": [196, 69], "prairie/decors-b1/08": [202, 75], "prairie/decors-b1/09": [224, 80], "prairie/decors-b1/10": [192, 96], "prairie/decors-b1/11": [217, 106], "prairie/decors-b1/12": [250, 118]});
 
 Object.assign(DIMS,{"prairie/decors-b2/00": [418, 228], "prairie/decors-b2/01": [243, 153], "prairie/decors-b2/02": [173, 85], "prairie/decors-b2/03": [149, 117], "prairie/decors-b2/04": [169, 123]});
+
+Object.assign(DIMS,{"prairie/decors-b3b/00": [340, 116], "prairie/decors-b3b/01": [336, 112], "prairie/decors-b3b/02": [336, 113], "prairie/decors-b3b/03": [325, 108], "prairie/decors-b3b/04": [335, 113], "prairie/decors-b3b/05": [333, 107], "prairie/decors-b3b/06": [16, 10], "prairie/decors-b3b/07": [333, 114], "prairie/decors-b3b/08": [336, 110]});
