@@ -3,7 +3,7 @@
 // build : ['p',planche,i,x,y,opt] une pièce ; ['ln',planche,[i…],x0,y0,x1,y1,pas,opt] une rangée (mur, conduite) ;
 //         ['cl',planche,[i…],cx,cy,r,n,opt] un groupe autour d'un point (opt.r0 : anneau) ; ['lit',planche,éteint,allumé,x,y,couleur,opt].
 const BOARDS={
- prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1'},
+ prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2'},
  tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines'},
  marais:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
  chaud:{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
@@ -19,8 +19,8 @@ const LIEUX=[
  patches:[['e-argile-ocre',24,5,2.4],['a-sol-d-avant-variante',23,15,4.5]],
  build:[
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
-  ['p','g',0,11,11.2],
-  ['cl','p',[3,4,5,8,9,12],11,10.2,4.4,7,{r0:3.4}],
+  ['p','h',0,11,11.9,{flat:1}],
+  ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
   ['p','g',4,21,9.5],['cl','p',[0,1,2],21,10,2.6,3,{r0:1.6}],
   ['p','g',5,6,16.5],['cl','p',[6,7,10],6,16.6,2,3,{r0:1,flat:1}],
   ['ln','p',[25,32,32],19.5,14.5,28.5,18.6,2.3,{j:1.6}],['ln','p',[27,34,34],21.5,3.2,28.6,7.4,2.3,{j:1.6}],['ln','p',[26,33,33],1.4,11,4.6,18.6,2.4,{j:1.4}],['cl','p',[24,31,31],21,9.8,2.4,5,{r0:1.4}],
