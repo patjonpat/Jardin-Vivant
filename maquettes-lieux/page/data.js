@@ -15,3 +15,9 @@ Object.assign(DIMS,{"prairie/decors-c1/00": [98, 64], "prairie/decors-c1/01": [1
 Object.assign(DIMS,{"prairie/decors-c2a/00": [76, 50], "prairie/decors-c2a/01": [83, 74], "prairie/decors-c2a/02": [149, 80], "prairie/decors-c2a/03": [85, 60], "prairie/decors-c2a/04": [98, 75], "prairie/decors-c2a/05": [136, 84], "prairie/decors-c2a/06": [78, 47], "prairie/decors-c2a/07": [99, 64], "prairie/decors-c2a/08": [127, 59]});
 
 Object.assign(DIMS,{"tenebres/decors-b2/00": [217, 100], "tenebres/decors-b2/01": [204, 101], "tenebres/decors-b2/02": [206, 96], "tenebres/decors-b2/03": [207, 94], "tenebres/decors-b2/04": [210, 104], "tenebres/decors-b2/05": [210, 94], "tenebres/decors-b2/06": [199, 92], "tenebres/decors-b2/07": [184, 88], "tenebres/decors-b2/08": [210, 89]});
+
+Object.assign(DIMS,{"prairie/decors-c2b/00": [118, 47], "prairie/decors-c2b/01": [117, 65], "prairie/decors-c2b/02": [144, 67], "prairie/decors-c2b/03": [81, 57], "prairie/decors-c2b/04": [118, 104], "prairie/decors-c2b/05": [137, 113], "prairie/decors-c2b/06": [48, 35], "prairie/decors-c2b/07": [87, 52], "prairie/decors-c2b/08": [98, 65]});
+
+Object.assign(DIMS,{"tenebres/decors-b1/00": [192, 94], "tenebres/decors-b1/01": [213, 83], "tenebres/decors-b1/02": [205, 98], "tenebres/decors-b1/03": [29, 10], "tenebres/decors-b1/04": [204, 84], "tenebres/decors-b1/05": [195, 86], "tenebres/decors-b1/06": [204, 85], "tenebres/decors-b1/07": [189, 82], "tenebres/decors-b1/08": [213, 82], "tenebres/decors-b1/09": [197, 76], "tenebres/decors-b1/10": [128, 124], "tenebres/decors-b1/11": [136, 125], "tenebres/decors-b1/12": [151, 114]});
+
+Object.assign(DIMS,{"marais/decors-b0/00": [79, 61], "marais/decors-b0/01": [92, 64], "marais/decors-b0/02": [96, 67], "marais/decors-b0/03": [148, 76], "marais/decors-b0/04": [175, 83], "marais/decors-b0/05": [191, 79], "marais/decors-b0/06": [216, 118], "marais/decors-b0/07": [233, 141], "marais/decors-b0/08": [249, 130]});

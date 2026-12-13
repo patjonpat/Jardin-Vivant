@@ -3,9 +3,9 @@
 // build : ['p',planche,i,x,y,opt] une pièce ; ['ln',planche,[i…],x0,y0,x1,y1,pas,opt] une rangée (mur, conduite) ;
 //         ['cl',planche,[i…],cx,cy,r,n,opt] un groupe autour d'un point (opt.r0 : anneau) ; ['lit',planche,éteint,allumé,x,y,couleur,opt].
 const BOARDS={
- prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1',q:'decors-c2a'},
- tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines',f:'decors-b2'},
- marais:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
+ prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1',q:'decors-c2a',u:'decors-c2b'},
+ tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines',f:'decors-b2',h:'decors-b1'},
+ marais:{g:'etape3-grands-elements',p:'etape4-petits-elements',f:'decors-b0'},
  chaud:{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
  froid:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
  'grottes-de-glace':{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
@@ -20,6 +20,7 @@ const LIEUX=[
  build:[
   ['cl','o',[0,1,2,6,7,8,8],3.5,4,2.4,7,{s:.45}],['cl','o',[3,4,5],3.5,4,2.4,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],13,18,2.6,8,{s:.45}],['cl','o',[3,4,5],13,18,2.6,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],18.4,7.4,1.8,5,{s:.45}],['cl','o',[3,4,5],18.4,7.4,1.8,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],26.5,11.2,2,5,{s:.45}],['cl','o',[3,4,5],26.5,11.2,2,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],17.8,13.8,1.5,4,{s:.45}],['cl','o',[3,4,5],17.8,13.8,1.5,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],8.6,18.7,1.6,4,{s:.45}],['cl','o',[3,4,5],8.6,18.7,1.6,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],28,1.6,1.4,3,{s:.45}],['cl','o',[3,4,5],28,1.6,1.4,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],10.5,2.2,1.6,4,{s:.45}],['cl','o',[3,4,5],10.5,2.2,1.6,1,{s:.45,flat:1}],
   ['cl','q',[0,1,2,3,4,5,6,7,8],11,10.6,5.2,14,{r0:3.9,s:.45,flat:1}],['cl','q',[0,2,6,8],11,10.6,6.4,5,{r0:5.4,s:.4,flat:1}],
+  ['cl','u',[0,1,2],6.4,17,1.8,3,{s:.45,flat:1}],['cl','u',[0,1,2],15.2,14.6,1.2,2,{s:.4,flat:1}],['cl','u',[3,4,5],20,2.6,2,4,{s:.45}],['cl','u',[3,4,5],14,15.8,1.6,3,{s:.45}],['cl','u',[3,4,5],27.5,9,1.5,3,{s:.45}],['cl','u',[6,7,8],11,10.6,6.8,7,{r0:5.6,s:.4}],
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
   ['p','h',0,11,11.9,{flat:1}],
   ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
@@ -36,6 +37,7 @@ const LIEUX=[
  patches:[['c-sol-de-grotte',6,4.6,3],['c-sol-de-grotte',15,4.6,3],['c-sol-de-grotte',24,4.6,3],['b-sol-de-clairiere',9.5,13,3.3],['d-sol-du-puits',21.5,11,2.1],['e-roche-sombre',27,16,3]],
  lights:[[21.5,11,2.6,1]],
  build:[
+  ['p','h',0,12.5,8.2,{flat:1,s:.8}],['p','h',1,18,14.6,{flat:1,s:.8}],['p','h',2,26,12.6,{flat:1,s:.7}],['p','h',4,5.6,5.6,{flat:1,s:.8}],['p','h',5,20.5,5.4,{flat:1,s:.8}],['p','h',6,25.8,5.8,{flat:1,s:.7}],['p','h',7,16,9.8,{flat:1,s:.8}],['p','h',8,4.6,11.4,{flat:1,s:.7}],['p','h',9,24.4,8.8,{flat:1,s:.7}],['p','h',10,11,5,{flat:1,s:.7}],['p','h',12,23,5,{flat:1,s:.7}],
   ['ln','f',[0,1,2],1,19.4,29,19.4,2.6,{flat:1,j:.5}],['ln','f',[3,4,5],2,18.2,28,18.2,3.2,{flat:1,j:.6}],['ln','f',[6,7,8],3,16.9,27,16.9,4.2,{flat:1,j:.8}],
   ['ln','g',[0],3,3.4,12.6,3.4,2.4,{j:.3}],['ln','g',[0],17,3.2,27,3.6,2.5,{j:.35}],['cl','p',[1,4,5],14.8,4,1.8,4],['p','g',4,7.5,3.9],['p','g',3,1,4],['p','g',3,29,4],
   ['p','g',1,1.4,8],['p','g',2,28.6,8.5],['p','g',0,28.5,13],['p','g',3,29,17],['p','g',0,1.4,16.5],
@@ -50,9 +52,9 @@ const LIEUX=[
  palette:['perliere','clavaire','tisseuse','heliante','lanterne']},
 {k:'marais',nom:'Le Marais',W:30,H:20,base:'c-eau-libre',
  texte:"Le Marais est d'abord de l'eau. Sur la rive gauche, une vase brune où l'on avance d'un pas ; au fond à droite, la vase noire où perce la Respirante ; devant, la butte de tourbe. Sur l'eau, la Spongieuse fait des îlots qui tiennent tant qu'elle vit ; la Vannière tend sa nasse entre îlot et rive.",
- patches:[['a-vase-brune',2,9,6],['a-vase-brune',4,18,4],['b-vase-noire',25.5,4,3.6],['e-tourbe',22,17.5,3.6],['d-terre-d-ilot',14,9,1.6],['d-terre-d-ilot',18.5,13,1.4],['d-terre-d-ilot',11,14.5,1.3]],
+ patches:[['a-vase-brune',2,9,6],['a-vase-brune',4,18,4],['b-vase-noire',25.5,4,3.6],['e-tourbe',22,17.5,3.6]],
  build:[
-  ['p','p',15,14,9.6],['p','p',16,18.5,13.4],['p','p',13,11,14.8],['p','p',12,22,9],['p','p',14,8.6,5],
+  ['p','f',7,14,9.9,{flat:1,s:1.7}],['p','f',4,18.6,13.4,{flat:1,s:1.6}],['p','f',3,11,14.8,{flat:1,s:1.6}],['p','f',6,22.2,9.2,{flat:1,s:1.3}],['p','f',2,8.8,5,{flat:1,s:1.4}],['p','f',0,24,13.6,{flat:1,s:1.3}],
   ['cl','p',[9,10,11],15,11,8,12,{flat:1,r0:2}],['cl','p',[3,4,5],15,11,10,14,{flat:1,r0:2.5}],
   ['ln','p',[0,1,2],7.2,2,7.6,19.5,1.7,{j:1.3}],['cl','p',[0,1,2],22,17.5,4.6,7,{r0:3.4}],['cl','p',[0,1,2],25.5,4,4.4,6,{r0:3.4}],
   ['p','g',7,3,13],['cl','p',[6,7,8],3.5,6,2.4,2],['cl','p',[6,7,8],22.5,17.6,2.2,2],
