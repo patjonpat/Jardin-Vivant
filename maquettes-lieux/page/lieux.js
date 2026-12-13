@@ -3,8 +3,8 @@
 // build : ['p',planche,i,x,y,opt] une pièce ; ['ln',planche,[i…],x0,y0,x1,y1,pas,opt] une rangée (mur, conduite) ;
 //         ['cl',planche,[i…],cx,cy,r,n,opt] un groupe autour d'un point (opt.r0 : anneau) ; ['lit',planche,éteint,allumé,x,y,couleur,opt].
 const BOARDS={
- prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1'},
- tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines'},
+ prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1',q:'decors-c2a'},
+ tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines',f:'decors-b2'},
  marais:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
  chaud:{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
  froid:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
@@ -19,6 +19,7 @@ const LIEUX=[
  patches:[['e-argile-ocre',15.5,3.6,2.4],['a-sol-d-avant-variante',23,15,4.5],['g-filon-cuivre',20.5,17.9,2],['g-filon-cuivre',23.8,16.4,2.3],['g-filon-cuivre',27,15,2],['g-filon-charbon',22.4,6.8,1.9],['g-filon-charbon',25.3,5.2,2.2],['g-filon-charbon',28,3.6,1.8],['g-filon-fer',2.2,17.6,1.8],['g-filon-fer',3.6,15.2,2],['g-filon-fer',5.2,12.8,1.8],['g-filon-quartz',19.4,10.8,1.7],['g-filon-quartz',22.8,11.2,1.6]],
  build:[
   ['cl','o',[0,1,2,6,7,8,8],3.5,4,2.4,7,{s:.45}],['cl','o',[3,4,5],3.5,4,2.4,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],13,18,2.6,8,{s:.45}],['cl','o',[3,4,5],13,18,2.6,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],18.4,7.4,1.8,5,{s:.45}],['cl','o',[3,4,5],18.4,7.4,1.8,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],26.5,11.2,2,5,{s:.45}],['cl','o',[3,4,5],26.5,11.2,2,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],17.8,13.8,1.5,4,{s:.45}],['cl','o',[3,4,5],17.8,13.8,1.5,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],8.6,18.7,1.6,4,{s:.45}],['cl','o',[3,4,5],8.6,18.7,1.6,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],28,1.6,1.4,3,{s:.45}],['cl','o',[3,4,5],28,1.6,1.4,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],10.5,2.2,1.6,4,{s:.45}],['cl','o',[3,4,5],10.5,2.2,1.6,1,{s:.45,flat:1}],
+  ['cl','q',[0,1,2,3,4,5,6,7,8],11,10.6,5.2,14,{r0:3.9,s:.45,flat:1}],['cl','q',[0,2,6,8],11,10.6,6.4,5,{r0:5.4,s:.4,flat:1}],
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
   ['p','h',0,11,11.9,{flat:1}],
   ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
@@ -35,7 +36,8 @@ const LIEUX=[
  patches:[['c-sol-de-grotte',6,4.6,3],['c-sol-de-grotte',15,4.6,3],['c-sol-de-grotte',24,4.6,3],['b-sol-de-clairiere',9.5,13,3.3],['d-sol-du-puits',21.5,11,2.1],['e-roche-sombre',27,16,3]],
  lights:[[21.5,11,2.6,1]],
  build:[
-  ['ln','g',[0],3,3.4,27,3.4,2.4,{}],['p','g',4,7.5,3.9],['p','g',3,1,4],['p','g',3,29,4],
+  ['ln','f',[0,1,2],1,19.4,29,19.4,2.6,{flat:1,j:.5}],['ln','f',[3,4,5],2,18.2,28,18.2,3.2,{flat:1,j:.6}],['ln','f',[6,7,8],3,16.9,27,16.9,4.2,{flat:1,j:.8}],
+  ['ln','g',[0],3,3.4,12.6,3.4,2.4,{j:.3}],['ln','g',[0],17,3.2,27,3.6,2.5,{j:.35}],['cl','p',[1,4,5],14.8,4,1.8,4],['p','g',4,7.5,3.9],['p','g',3,1,4],['p','g',3,29,4],
   ['p','g',1,1.4,8],['p','g',2,28.6,8.5],['p','g',0,28.5,13],['p','g',3,29,17],['p','g',0,1.4,16.5],
   ['cl','p',[1,4,5,15,16,17],15,5.2,13,9,{}],
   ['cl','p',[0,2,3],27,15.5,2.5,3],
