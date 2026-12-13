@@ -90,7 +90,7 @@ async function buildGround(){
  S.G0=G;S.G=G;
  if(L.prairie){S.rep=patCanvas(await img(solSrc(uni,'b-reprise-1')),W,H,130,70);S.viv=patCanvas(await img(solSrc(uni,'d-prairie-vivante')),W,H,40,210);
   S.life=new Float32Array(L.W*L.H);S.want=new Float32Array(L.W*L.H);
-  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const d=Math.hypot(x+.5-15.5,(y+.5-11)*1.15);if(d<4.2){S.life[y*L.W+x]=1;S.want[y*L.W+x]=1}}
+  for(const [cx,cy,cr] of L.prairieAt||[])for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const d=Math.hypot(x+.5-cx,(y+.5-cy)*1.15);if(d<cr){S.life[y*L.W+x]=1;S.want[y*L.W+x]=1}}
   S.G=document.createElement('canvas');S.G.width=W;S.G.height=H;S.dirty=true;}
 }
 function prairieGround(){
@@ -112,17 +112,21 @@ const hit=(a,b,m=0)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m;
 async function addPiece(b,i,x,y,opt={}){const uni=L.k,[w0,h0]=pieceDim(uni,b,i),sc=opt.s||1,w=w0*sc,h=h0*sc;const o={kind:'piece',src:pieceSrc(uni,b,i),x:x*CS,y:y*CS,w,h,flat:!!opt.flat,z:opt.z};o.im=await img(o.src);o.ft=foot(o);S.objs.push(o);return o}
 async function buildScene(){
  const uni=L.k;S.objs=[];S.lits=[];S.plants=[];
- for(const [b,i,x,y,opt] of (L.fixed||[]))await addPiece(b,i,x,y,opt||{});
- for(const [b,off,on,x,y,col,opt={}] of (L.lit||[])){const o=await addPiece(b,off,x,y,opt);o.kind='lit';o.im2=await img(pieceSrc(uni,b,on));o.col=col;o.r=(opt.r||2)*CS;o.on=0;o.force=null;S.lits.push(o)}
  for(const p of L.plantes)addPlant(p[0],p[1]*CS,p[2]*CS,p[3]);
  const busy=()=>S.objs.map(o=>o.ft).concat(S.plants.map(p=>p.ft));
- for(const [b,idx,n,opt={}] of (L.fill||[])){let placed=0,tries=0;
-  while(placed<n&&tries<n*60){tries++;const i=idx[Math.floor(rng()*idx.length)],[w,h]=pieceDim(uni,b,i);
-   let x,y;if(opt.zone){const a=rng()*6.283,d=Math.sqrt(rng())*opt.zone[2];x=opt.zone[0]+Math.cos(a)*d;y=opt.zone[1]+Math.sin(a)*d*.8}else{x=1+rng()*(L.W-2);y=1.2+rng()*(L.H-1.4)}
-   const o={x:x*CS,y:y*CS,w,h,flat:!!opt.flat};const f=foot(o);
-   if(f[0]<0||f[2]>L.W*CS||f[1]<0||f[3]>L.H*CS)continue;
-   if(busy().some(z=>hit(f,z,10)))continue;
-   await addPiece(b,i,x,y,opt);placed++}}
+ const pick=a=>Array.isArray(a)?a[Math.floor(rng()*a.length)]:a;
+ for(const op of L.build){const t=op[0];
+  if(t==='p'){const [,b,i,x,y,opt={}]=op;await addPiece(b,i,x,y,opt)}
+  else if(t==='lit'){const [,b,off,on,x,y,col,opt={}]=op;const o=await addPiece(b,off,x,y,opt);o.kind='lit';o.im2=await img(pieceSrc(uni,b,on));o.col=col;o.r=(opt.r||2)*CS;o.on=0;o.force=null;S.lits.push(o)}
+  else if(t==='ln'){const [,b,idx,x0,y0,x1,y1,step,opt={}]=op;const n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/step));
+   for(let k=0;k<=n;k++){const f=k/n;await addPiece(b,pick(idx),x0+(x1-x0)*f+(rng()-.5)*(opt.j||0),y0+(y1-y0)*f+(rng()-.5)*(opt.j||0),opt)}}
+  else if(t==='cl'){const [,b,idx,cx,cy,r,n,opt={}]=op;let placed=0,tries=0;
+   while(placed<n&&tries<n*80){tries++;const i=pick(idx),[w0,h0]=pieceDim(uni,b,i),sc=opt.s||1,w=w0*sc,h=h0*sc;
+    const a=rng()*6.283,r0=opt.r0||0,d=r0+Math.sqrt(rng())*(r-r0);const x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.75;
+    const o={x:x*CS,y:y*CS,w,h,flat:!!opt.flat};const f=foot(o);
+    if(f[0]<0||f[2]>L.W*CS||f[1]<0||f[3]>L.H*CS)continue;
+    if(busy().some(z=>hit(f,z,opt.flat?-8:2)))continue;
+    await addPiece(b,i,x,y,opt);placed++}}}
  for(const o of S.objs)o.d=o.z!=null?o.z*CS:o.y;
 }
 
@@ -134,11 +138,11 @@ function plImgs(sp,s){const k=sp+s;if(PLC[k])return PLC[k];const r={};PLC[k]=r;
  for(const n of PLIDX[sp]){if(n==='stade-'+s||n.startsWith('stade-'+s+'_'))img(plSrc(sp,n)).then(i=>{r[n.slice(String('stade-'+s).length+1)||'base']=i})}return r}
 function drawSprite(im,p,a,bend){if(!im)return;ctx.globalAlpha=a;const s=PK,x=p.x-64*s,y=p.y-120*s;
  if(Math.abs(bend)<.05){ctx.drawImage(im,x,y,128*s,128*s);return}
- for(let r=0;r<120;r+=8){const hgt=1-(r+4)/120,off=bend*s*hgt*hgt;ctx.drawImage(im,0,r*2,256,16,x+off,y+r*s,128*s,8.6*s)}
- ctx.drawImage(im,0,240,256,16,x,y+120*s,128*s,8*s)}
+ const k=im.width/128;
+ for(let r=0;r<120;r+=8){const hgt=1-(r+4)/120,off=bend*s*hgt*hgt;ctx.drawImage(im,0,r*k,128*k,8.6*k,x+off,y+r*s,128*s,8.6*s)}
+ ctx.drawImage(im,0,120*k,128*k,8*k,x,y+120*s,128*s,8*s)}
 function plantLight(p,N){const sp=p.sp;
- if(sp==='lanterne'&&p.st>=3)return[N>.3?1:.0,'#ffc870',3];
- if(sp==='heliante'&&L.amb)return[.7,'#fff1c0',2.2];
+ if(sp==='lanterne'&&p.st>=3)return[N>.3?1:.0,'#ffb347',2.2];
  if(sp==='clavaire')return[N*(.55+.45*Math.sin(time*1.3+p.x*.01)),'#a6ffd8',1.1];
  if(sp==='tisseuse')return[N*.8,'#c9a2ff',1.3];
  if(sp==='perliere'&&p.st>=3)return[N*.6,'#efe6ff',.9];
@@ -191,20 +195,24 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  for(const e of ups){if(e.o)drawPiece(e.o);else drawPlant(e.p,N)}
  // lumière
  const amb=L.amb||0,dark=1-(1-amb)*(1-N*.82);const lights=[];
- for(const [x,y,r,i] of (L.lights||[]))lights.push([x*CS,y*CS,r*CS,i*(1-N*.9),'#fff2d0']);
+ for(const [x,y,r,i] of (L.lights||[]))lights.push([x*CS,y*CS,r*CS,i*(1-N*.9),'#eef4ff','sun']);
  for(const o of S.lits)if(o.on>.02)lights.push([o.x,o.y-(o.flat?o.h*.45:o.h*.35),o.r,o.on,o.col]);
  for(const p of S.plants){const l=plantLight(p,N);if(l&&l[0]>.02)lights.push([p.x,p.y-60,l[2]*CS*(p.st/5*.6+.4),l[0],l[1]])}
  if(dark>.01){if(OV.width!==W||OV.height!==H){OV.width=W;OV.height=H}
   ov.setTransform(1,0,0,1,0,0);ov.globalCompositeOperation='source-over';ov.clearRect(0,0,W,H);ov.fillStyle=`rgba(18,22,50,${dark})`;ov.fillRect(0,0,W,H);
   ov.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);ov.globalCompositeOperation='destination-out';
-  for(const [x,y,r,i] of lights){const g=ov.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${i*.95})`);g.addColorStop(.55,`rgba(0,0,0,${i*.55})`);g.addColorStop(1,'rgba(0,0,0,0)');ov.fillStyle=g;ov.fillRect(x-r,y-r,2*r,2*r)}
+  for(const [x,y,r,i,c,k] of lights){ov.save();ov.translate(x,y);if(k==='sun')ov.scale(1,.72);const g=ov.createRadialGradient(0,0,0,0,0,r);
+   if(k==='sun'){g.addColorStop(0,`rgba(0,0,0,${i})`);g.addColorStop(.82,`rgba(0,0,0,${i*.97})`);g.addColorStop(.92,`rgba(0,0,0,${i*.4})`);g.addColorStop(1,'rgba(0,0,0,0)')}
+   else{g.addColorStop(0,`rgba(0,0,0,${i*.9})`);g.addColorStop(.45,`rgba(0,0,0,${i*.45})`);g.addColorStop(1,'rgba(0,0,0,0)')}
+   ov.fillStyle=g;ov.fillRect(-r,-r,2*r,2*r);ov.restore()}
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(OV,0,0);
   ctx.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);ctx.globalCompositeOperation='screen';
-  for(const [x,y,r,i,c] of lights){const g=ctx.createRadialGradient(x,y,0,x,y,r*.8);g.addColorStop(0,hexA(c,.32*i*Math.max(.35,dark)));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}}
+  for(const [x,y,r,i,c,k] of lights){if(k==='sun'){motes(x,y,r,i);continue}const g=ctx.createRadialGradient(x,y,0,x,y,r*.8);g.addColorStop(0,hexA(c,.32*i*Math.max(.35,dark)));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}}
  const warm=.32*(1-Math.abs(2*N-1));if(warm>.01){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(232,160,120,${warm})`;ctx.fillRect(0,0,W,H)}
  ctx.globalCompositeOperation='source-over';
  if(tool&&S.hover){ctx.setTransform(z,0,0,z,W/2-cam.x*z,H/2-cam.y*z);const [x,y]=S.hover;ctx.strokeStyle=tool==='prairie'?'rgba(220,240,170,.7)':'rgba(255,230,170,.7)';ctx.lineWidth=2/cam.z;ctx.beginPath();ctx.ellipse(x,y,tool==='prairie'?CS*1.6:26,tool==='prairie'?CS*1.2:12,0,0,6.283);ctx.stroke()}
  requestAnimationFrame(frame)}
+function motes(x,y,r,i){ctx.save();ctx.globalCompositeOperation='screen';for(let k=0;k<30;k++){const u=(time*.03+k*.137)%1,ax=(((k*.618)%1)-.5)*1.5*r*Math.sin(u*3.14),xx=x+ax+Math.sin(time*.5+k)*5,yy=y+(u-.6)*r*1.2,a=i*.6*Math.sin(u*3.14);ctx.fillStyle=`rgba(255,250,235,${a})`;ctx.beginPath();ctx.arc(xx,yy,1.8,0,6.28);ctx.fill()}ctx.restore()}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function drawPiece(o){const x=o.x-o.w/2,y=o.y-o.h;if(o.kind==='lit'){ctx.drawImage(o.im,x,y,o.w,o.h);if(o.on>.01&&o.im2){ctx.globalAlpha=o.on;ctx.drawImage(o.im2,x,y,o.w,o.h);ctx.globalAlpha=1}}else if(o.im)ctx.drawImage(o.im,x,y,o.w,o.h)}
 
