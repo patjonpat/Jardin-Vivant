@@ -14,16 +14,16 @@ const BOARDS={
 };
 const LIEUX=[
 {k:'prairie',nom:'La prairie',W:30,H:20,base:'a-sol-d-avant',
- texte:"Le sol d'avant, nu, attend votre geste. Choisissez « Faire naître la prairie » et passez sur le sol : il reprend d'abord, puis devient prairie vivante. La mare est au cœur de la première prairie ; les gisements courent en filons : le cuivre en bas à droite, le charbon en haut à droite, le fer à gauche, le quartz autour du rocher. Toutes les plantes peuvent être essayées ici.",
+ texte:"Le sol d'avant, nu, attend votre geste. Choisissez « Faire naître la prairie » et passez sur le sol : il reprend d'abord, puis devient prairie vivante. La mare est au cœur de la première prairie ; les gisements courent en filons dans le sol : le cuivre en bas à droite, le charbon en haut à droite, le fer à gauche, le quartz autour du rocher. Toutes les plantes peuvent être essayées ici.",
  prairieAt:[[11,10,5.2]],
- patches:[['e-argile-ocre',24,5,2.4],['a-sol-d-avant-variante',23,15,4.5]],
+ patches:[['e-argile-ocre',24,5,2.4],['a-sol-d-avant-variante',23,15,4.5],['g-filon-cuivre',20.5,15,2],['g-filon-cuivre',23.5,16.4,2.3],['g-filon-cuivre',26.8,17.8,2],['g-filon-charbon',22.4,3.6,1.9],['g-filon-charbon',25.3,5.2,2.2],['g-filon-charbon',28,6.9,1.8],['g-filon-fer',2,12,1.8],['g-filon-fer',3,14.8,2],['g-filon-fer',4,17.6,1.8],['g-filon-quartz',19.4,10.8,1.7],['g-filon-quartz',22.8,11.2,1.6]],
  build:[
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
   ['p','h',0,11,11.9,{flat:1}],
   ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
   ['p','g',4,21,9.5],['cl','p',[0,1,2],21,10,2.6,3,{r0:1.6}],
   ['p','g',5,6,16.5],['cl','p',[6,7,10],6,16.6,2,3,{r0:1,flat:1}],
-  ['ln','p',[25,32,32],19.5,14.5,28.5,18.6,2.3,{j:1.6}],['ln','p',[27,34,34],21.5,3.2,28.6,7.4,2.3,{j:1.6}],['ln','p',[26,33,33],1.4,11,4.6,18.6,2.4,{j:1.4}],['cl','p',[24,31,31],21,9.8,2.4,5,{r0:1.4}],
+  ['ln','p',[25,32,32],19.5,14.5,28.5,18.6,4.2,{j:1.2}],['ln','p',[27,34,34],21.5,3.2,28.6,7.4,3.8,{j:1.2}],['ln','p',[26,33,33],1.4,11,4.6,18.6,4,{j:1}],['cl','p',[24,31,31],21,9.8,2.4,3,{r0:1.4}],
   ['p','p',35,24.5,5.6],['p','p',28,26,6.4],
   ['p','p',36,17,16.5],['p','p',37,4,6],['p','p',30,5.5,7.2],
   ['cl','p',[11,13,14],16,4,6,3,{flat:1}],
