@@ -3,7 +3,7 @@
 // build : ['p',planche,i,x,y,opt] une pièce ; ['ln',planche,[i…],x0,y0,x1,y1,pas,opt] une rangée (mur, conduite) ;
 //         ['cl',planche,[i…],cx,cy,r,n,opt] un groupe autour d'un point (opt.r0 : anneau) ; ['lit',planche,éteint,allumé,x,y,couleur,opt].
 const BOARDS={
- prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4'},
+ prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1'},
  tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines'},
  marais:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
  chaud:{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
@@ -18,6 +18,7 @@ const LIEUX=[
  prairieAt:[[11,10,5.2]],
  patches:[['e-argile-ocre',15.5,3.6,2.4],['a-sol-d-avant-variante',23,15,4.5],['g-filon-cuivre',20.5,17.9,2],['g-filon-cuivre',23.8,16.4,2.3],['g-filon-cuivre',27,15,2],['g-filon-charbon',22.4,6.8,1.9],['g-filon-charbon',25.3,5.2,2.2],['g-filon-charbon',28,3.6,1.8],['g-filon-fer',2.2,17.6,1.8],['g-filon-fer',3.6,15.2,2],['g-filon-fer',5.2,12.8,1.8],['g-filon-quartz',19.4,10.8,1.7],['g-filon-quartz',22.8,11.2,1.6]],
  build:[
+  ['cl','o',[0,1,2,6,7,8,8],3.5,4,2.4,7,{s:.45}],['cl','o',[3,4,5],3.5,4,2.4,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],13,18,2.6,8,{s:.45}],['cl','o',[3,4,5],13,18,2.6,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],18.4,7.4,1.8,5,{s:.45}],['cl','o',[3,4,5],18.4,7.4,1.8,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],26.5,11.2,2,5,{s:.45}],['cl','o',[3,4,5],26.5,11.2,2,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],17.8,13.8,1.5,4,{s:.45}],['cl','o',[3,4,5],17.8,13.8,1.5,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],8.6,18.7,1.6,4,{s:.45}],['cl','o',[3,4,5],8.6,18.7,1.6,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],28,1.6,1.4,3,{s:.45}],['cl','o',[3,4,5],28,1.6,1.4,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],10.5,2.2,1.6,4,{s:.45}],['cl','o',[3,4,5],10.5,2.2,1.6,1,{s:.45,flat:1}],
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
   ['p','h',0,11,11.9,{flat:1}],
   ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
