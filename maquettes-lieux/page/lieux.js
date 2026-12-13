@@ -3,9 +3,9 @@
 // build : ['p',planche,i,x,y,opt] une pièce ; ['ln',planche,[i…],x0,y0,x1,y1,pas,opt] une rangée (mur, conduite) ;
 //         ['cl',planche,[i…],cx,cy,r,n,opt] un groupe autour d'un point (opt.r0 : anneau) ; ['lit',planche,éteint,allumé,x,y,couleur,opt].
 const BOARDS={
- prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1',q:'decors-c2a',u:'decors-c2b'},
+ prairie:{g:'etape3-grands-elements',p:'etape4-petits-elements-et-gisements',f:'decors-b1',h:'decors-b2',m:'decors-b3b',n:'decors-b4',o:'decors-c1',q:'decors-c2a',u:'decors-c2b',w:'decors-d'},
  tenebres:{g:'etape3-grands-elements',p:'etape4-petits-elements',r:'etape4-racines',v:'etape5-veines',f:'decors-b2',h:'decors-b1'},
- marais:{g:'etape3-grands-elements',p:'etape4-petits-elements',f:'decors-b0'},
+ marais:{g:'etape3-grands-elements',p:'etape4-petits-elements',f:'decors-b0',h:'decors-b1'},
  chaud:{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
  froid:{g:'etape3-grands-elements',p:'etape4-petits-elements'},
  'grottes-de-glace':{g:'etape3-grands-elements',p:'etape4-petits-elements',l:'etape5-ce-qui-s-allume'},
@@ -21,6 +21,7 @@ const LIEUX=[
   ['cl','o',[0,1,2,6,7,8,8],3.5,4,2.4,7,{s:.45}],['cl','o',[3,4,5],3.5,4,2.4,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],13,18,2.6,8,{s:.45}],['cl','o',[3,4,5],13,18,2.6,2,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],18.4,7.4,1.8,5,{s:.45}],['cl','o',[3,4,5],18.4,7.4,1.8,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],26.5,11.2,2,5,{s:.45}],['cl','o',[3,4,5],26.5,11.2,2,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],17.8,13.8,1.5,4,{s:.45}],['cl','o',[3,4,5],17.8,13.8,1.5,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],8.6,18.7,1.6,4,{s:.45}],['cl','o',[3,4,5],8.6,18.7,1.6,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],28,1.6,1.4,3,{s:.45}],['cl','o',[3,4,5],28,1.6,1.4,1,{s:.45,flat:1}],['cl','o',[0,1,2,6,7,8,8],10.5,2.2,1.6,4,{s:.45}],['cl','o',[3,4,5],10.5,2.2,1.6,1,{s:.45,flat:1}],
   ['cl','q',[0,1,2,3,4,5,6,7,8],11,10.6,5.2,14,{r0:3.9,s:.45,flat:1}],['cl','q',[0,2,6,8],11,10.6,6.4,5,{r0:5.4,s:.4,flat:1}],
   ['cl','u',[0,1,2],6.4,17,1.8,3,{s:.45,flat:1}],['cl','u',[0,1,2],15.2,14.6,1.2,2,{s:.4,flat:1}],['cl','u',[3,4,5],20,2.6,2,4,{s:.45}],['cl','u',[3,4,5],14,15.8,1.6,3,{s:.45}],['cl','u',[3,4,5],27.5,9,1.5,3,{s:.45}],['cl','u',[6,7,8],11,10.6,6.8,7,{r0:5.6,s:.4}],
+  ['p','w',10,21,10.6,{flat:1,s:.75,z:10.3}],['p','w',7,17.6,17.2,{flat:1,s:.6}],['p','w',5,20.2,12.9,{s:.55}],['p','w',6,23.2,7.9,{s:.55}],['p','w',0,3,8,{s:.6}],['p','w',1,26.2,2.6,{s:.6}],['p','w',2,16.4,18.9,{s:.6}],['p','w',9,27.8,11.8,{s:.6}],['p','w',8,7.8,17.8,{flat:1,s:.6}],['p','w',3,5.2,18.6,{flat:1,s:.55}],['p','w',4,16,5.2,{flat:1,s:.55}],
   ['cl','f',[10,11,12],11,10.4,6.1,7,{r0:5,flat:1}],['cl','f',[7,8,9],11,10.4,7.5,8,{r0:6.4,flat:1}],['cl','f',[4,5,6],11,10.4,9.2,9,{r0:7.8,flat:1}],
   ['p','h',0,11,11.9,{flat:1}],
   ['cl','p',[3,4,5,8,9,12],11,10.6,5,7,{r0:4.1}],
@@ -54,6 +55,7 @@ const LIEUX=[
  texte:"Le Marais est d'abord de l'eau. Sur la rive gauche, une vase brune où l'on avance d'un pas ; au fond à droite, la vase noire où perce la Respirante ; devant, la butte de tourbe. Sur l'eau, la Spongieuse fait des îlots qui tiennent tant qu'elle vit ; la Vannière tend sa nasse entre îlot et rive.",
  patches:[['a-vase-brune',2,9,6],['a-vase-brune',4,18,4],['b-vase-noire',25.5,4,3.6],['e-tourbe',22,17.5,3.6]],
  build:[
+  ['p','h',0,6.2,4.6,{flat:1,s:.9}],['p','h',1,6.8,8.2,{flat:1,s:.9}],['p','h',2,6.6,11.4,{flat:1,s:.9}],['p','h',3,5.3,14.4,{flat:1,s:.9}],['p','h',4,6.4,17.2,{flat:1,s:.9}],['p','h',5,6.8,19.2,{flat:1,s:.9}],['p','h',6,21,14.4,{flat:1,s:.8}],['p','h',7,24.6,15.2,{flat:1,s:.8}],['p','h',8,19,16.6,{flat:1,s:.8}],['p','h',9,23,6.2,{flat:1,s:.8}],['p','h',10,27.4,6.8,{flat:1,s:.8}],['p','h',11,22.8,2.4,{flat:1,s:.8}],
   ['p','f',7,14,9.9,{flat:1,s:1.7}],['p','f',4,18.6,13.4,{flat:1,s:1.6}],['p','f',3,11,14.8,{flat:1,s:1.6}],['p','f',6,22.2,9.2,{flat:1,s:1.3}],['p','f',2,8.8,5,{flat:1,s:1.4}],['p','f',0,24,13.6,{flat:1,s:1.3}],
   ['cl','p',[9,10,11],15,11,8,12,{flat:1,r0:2}],['cl','p',[3,4,5],15,11,10,14,{flat:1,r0:2.5}],
   ['ln','p',[0,1,2],7.2,2,7.6,19.5,1.7,{j:1.3}],['cl','p',[0,1,2],22,17.5,4.6,7,{r0:3.4}],['cl','p',[0,1,2],25.5,4,4.4,6,{r0:3.4}],
