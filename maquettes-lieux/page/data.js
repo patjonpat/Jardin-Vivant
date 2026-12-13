@@ -7,3 +7,5 @@ Object.assign(DIMS,{"prairie/decors-b1/00": [167, 73], "prairie/decors-b1/01": [
 Object.assign(DIMS,{"prairie/decors-b2/00": [418, 228], "prairie/decors-b2/01": [243, 153], "prairie/decors-b2/02": [173, 85], "prairie/decors-b2/03": [149, 117], "prairie/decors-b2/04": [169, 123]});
 
 Object.assign(DIMS,{"prairie/decors-b3b/00": [340, 116], "prairie/decors-b3b/01": [336, 112], "prairie/decors-b3b/02": [336, 113], "prairie/decors-b3b/03": [325, 108], "prairie/decors-b3b/04": [335, 113], "prairie/decors-b3b/05": [333, 107], "prairie/decors-b3b/06": [16, 10], "prairie/decors-b3b/07": [333, 114], "prairie/decors-b3b/08": [336, 110]});
+
+Object.assign(DIMS,{"prairie/decors-b4/00": [140, 104], "prairie/decors-b4/01": [153, 84], "prairie/decors-b4/02": [200, 78], "prairie/decors-b4/03": [153, 96], "prairie/decors-b4/04": [150, 75], "prairie/decors-b4/05": [194, 85], "prairie/decors-b4/06": [148, 102], "prairie/decors-b4/07": [153, 77], "prairie/decors-b4/08": [203, 81], "prairie/decors-b4/09": [123, 100], "prairie/decors-b4/10": [147, 69], "prairie/decors-b4/11": [186, 83]});
