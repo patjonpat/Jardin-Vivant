@@ -150,7 +150,8 @@ function plantLight(p,N){const sp=p.sp;
  if(sp==='coussinet-de-neige')return[N*.35,'#ff9860',.9];
  return null}
 function drawPlant(p,N){const f=FICHES[p.sp]||{souple:.3};
- const wind=Math.sin(time*.9+p.ph)*.6+Math.sin(time*2.3+p.ph*2)*.25;const bend=wind*f.souple*7;
+ const wind=Math.sin(time*.9+p.ph)*.6+Math.sin(time*2.3+p.ph*2)*.25;let bend=wind*f.souple*7;
+ if(p.sp==='solarine'){const L=Math.max(0,Math.min(1,(1-N)/.4));const sun=N<.25?Math.sin(time*2*Math.PI/40):1;bend=bend*.4+sun*16*L}
  const br=1+Math.sin(time*1.4+p.ph)*.012;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(br,1/br);ctx.translate(-p.x,-p.y);
  const draw=(st,a)=>{const I=plImgs(p.sp,st);let base=I.base;
