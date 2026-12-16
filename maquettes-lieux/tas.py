@@ -3,7 +3,9 @@ ORE={'charbon':('n',[9,10,11],'m',[7,8],'g-filon-charbon'),
      'cuivre':('n',[3,4,5],'m',[2,3],'g-filon-cuivre'),
      'fer':('n',[6,7,8],'m',[4,5],'g-filon-fer'),
      'quartz':('n',[0,1,2],'m',[0,1],'g-filon-quartz'),
-     'argile':('a',[4,5,6,7,8,9],'a',[0,1,2,3],'e-argile-ocre')}
+     'argile':('a',[4,5,6,7,8,9],'a',[0,1,2,3],'e-argile-ocre'),
+     'argile2':('x',[0,1,2,3,4,5],'a',[0,1,2,3],'e-argile-ocre')}
+SMALL={'argile2':('x',[6,7,8,9,10,11],(.8,1.0))}
 def heap(ore,cx,cy,R=2.0,style='tas',seed=1):
   rnd=random.Random(seed);ob,oi,bb,bi,pat=ORE[ore];P=[];B=[]
   py=cy-.55
@@ -20,7 +22,8 @@ def heap(ore,cx,cy,R=2.0,style='tas',seed=1):
   n=9 if style=='tas' else 14
   for k in range(n):
     a=2*math.pi*k/n+rnd.uniform(-.3,.3);d=rnd.uniform(1.45,1.9)*W
-    B.append(['p',ob,rnd.choice(oi),round(cx+math.cos(a)*d,2),round(py+math.sin(a)*d*.62+.45,2),{'s':round(rnd.uniform(.3,.45),2)}])
+    sb,si,sr=SMALL.get(ore,(ob,oi,(.3,.45)))
+    B.append(['p',sb,rnd.choice(si),round(cx+math.cos(a)*d,2),round(py+math.sin(a)*d*.62+.45,2),{'s':round(rnd.uniform(*sr),2)}])
   for k in range(4):
     a=rnd.uniform(0,6.28);d=rnd.uniform(2.1,2.7)*W
     B.append(['p','o',rnd.choice([0,1,2,6,7,8]),round(cx+math.cos(a)*d,2),round(py+math.sin(a)*d*.62+.45,2),{'s':.42}])
