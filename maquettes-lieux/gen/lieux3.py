@@ -42,65 +42,83 @@ prairie=L('prairie','La prairie',W,H,'a-sol-d-avant',
  P,B,[],'toutes',prairieAt=[[10,11,6.4],[4.2,17.6,2.6]],prairie=True)
 
 # ---------------- MARAIS ----------------
+# Logique : la Spongieuse fabrique ses îlots. Les plus vieux, près de la rive, sont grands et couverts de
+# tourbe et d'herbes ; la colonie s'avance sur l'eau en îlots de plus en plus jeunes et petits.
+# L'eau reste libre entre eux (chenaux) ; les lentilles s'amassent dans les eaux calmes à l'abri des îlots.
 W,H=34,22
-P=[['a-vase-brune',2.6,8,5.6],['a-vase-brune',3.4,18.4,4.4],['a-vase-brune',6,13,3],['b-vase-noire',29,4.4,4.2],['e-tourbe',26.4,18,4.2]]
-B=[
- # rive gauche : plaques de rive, puis joncs et herbes couchées sur la berge
- ['ln','h',[0,1,2,3,4,5],7.4,2.4,7.8,21,2.9,{'flat':1,'s':.9,'j':.5}],
- ['ln','c',[0,1,2,3,4,5,9,10,11],6.6,1.6,7,21.4,1.5,{'j':.8,'s':.9}],['ln','c',[6,7,8],8.4,3,8.8,20.6,2.5,{'j':.6,'flat':1,'s':.9}],
- ['cl','t',[3,4,5],3,8.6,3,5,{'flat':1,'s':.9}],['cl','t',[3,4,5],3.6,18.4,2.6,3,{'flat':1,'s':.9}],
- ['cl','e',[0,1,2,3,4,5,6,7,8],3,9,3.4,10,{'flat':1,'s':.75}],['cl','e',[3,4,5,6,7,8,9],3.6,18,2.8,6,{'flat':1,'s':.75}],
- ['p','d',0,3.6,5.2,{'s':.95}],['p','d',1,5.4,14.6,{'s':.95}],['p','d',3,2.6,12.2,{'s':.9}],['p','g',7,2.4,16],
- # îlots de Spongieuse au milieu de l'eau, reliés par des lentilles qui dérivent
- ['p','f',7,15.4,9.6,{'flat':1,'s':1.7}],['p','f',4,20.4,13.4,{'flat':1,'s':1.6}],['p','f',3,13,15,{'flat':1,'s':1.6}],['p','f',6,22.6,8.4,{'flat':1,'s':1.3}],['p','f',0,11,6,{'flat':1,'s':1.3}],
- ['cl','t',[6,7,8],17,11.6,9,8,{'r0':5,'flat':1,'s':.8}],
- ['cl','p',[9,10,11],17,11.6,9.6,12,{'flat':1,'r0':2.4}],['cl','p',[3,4,5],17,11.6,11,12,{'flat':1,'r0':3}],
- ['p','d',5,16.6,18.4,{'flat':1,'s':.9}],['cl','t',[9,10,11],11,19.6,2.4,2,{'flat':1,'s':.8}],
- # vase noire du nord-est : la Respirante, débris et joncs
- ['cl','h',[9,10,11],29,4.6,3.4,4,{'flat':1,'s':.8}],['cl','c',[0,1,2,9,10,11],29,4.6,4.6,7,{'r0':3.4,'s':.85}],
- ['p','d',4,25,2,{'s':.9}],['cl','t',[9,10,11],29,4.6,4.4,3,{'r0':3.2,'flat':1,'s':.8}],['cl','e',[0,2,10],29,4.6,4.4,3,{'r0':3.2,'flat':1,'s':.75}],
- # butte de tourbe du sud-est : la Tourbière, craquelures et mottes
- ['cl','h',[6,7,8],26.4,18,3.6,4,{'flat':1,'s':.8}],['cl','t',[0,1,2],26.4,18.4,2.8,3,{'flat':1,'s':.8}],
- ['cl','c',[0,1,2,3,4,5],26.4,18,4.6,8,{'r0':3.4,'s':.85}],['cl','e',[9,10,11],26.4,18,4,4,{'r0':2.6,'flat':1,'s':.75}],
- ['p','d',2,30.6,20.4,{'s':.9}],['p','d',3,22.2,21,{'s':.9}],
- ['cl','c',[3,4,5],32.6,11,1.8,3,{'s':.85}],['cl','c',[0,1,2],20,1.4,2,3,{'s':.85}],
-]
+P=[['a-vase-brune',2.4,9,5.4],['a-vase-brune',2.8,18.6,4.2],['b-vase-noire',29.2,4.2,4],['e-tourbe',27.6,18,4]]
+B=[]
+def ilot(cx,cy,taille,seed,stades):
+    r=random.Random(seed);b=[]
+    big={3:[7,8,6],2:[5,4,6],1:[3,2,1]}[taille];sc={3:1.75,2:1.45,1:1.15}[taille]
+    b.append(['p','f',r.choice(big),cx,cy+.3,{'flat':1,'s':sc}])
+    if taille>=2:
+        b+= [['p','h',r.choice([6,7,8]),round(cx+r.uniform(-1.6,-1.0),2),round(cy+r.uniform(-.1,.4),2),{'flat':1,'s':.7}],
+             ['p','h',r.choice([6,7,8]),round(cx+r.uniform(1.0,1.6),2),round(cy+r.uniform(.1,.5),2),{'flat':1,'s':.6}]]
+        b+= [['p','e',r.choice([6,7,8]),round(cx+r.uniform(-1.2,1.2),2),round(cy+r.uniform(.4,.8),2),{'flat':1,'s':.7}] for _ in range(taille)]
+        b+= [['p','c',r.choice([6,7,8]),round(cx+r.uniform(-1.4,1.4),2),round(cy+r.uniform(.5,.9),2),{'flat':1,'s':.7}]]
+        b+= [['p','c',r.choice([0,1,2,3,4,5]),round(cx+r.uniform(-1.3,-.6)*(1 if k else -1),2),round(cy-.35+r.uniform(-.1,.1),2),{'s':.75}] for k in range(taille-1)]
+    for k,st in enumerate(stades):
+        b.append(['p','c',r.choice([6,7,8]),round(cx+(k-(len(stades)-1)/2)*1.1+r.uniform(-.3,.3),2),round(cy+.55,2),{'s':.6}])
+    pl=[]
+    for k,st in enumerate(stades):
+        pl.append(['spongieuse',round(cx+(k-(len(stades)-1)/2)*1.1+r.uniform(-.2,.2),2),round(cy+.15+r.uniform(-.15,.15),2),st])
+    return b,pl
+PL=[]
+# rive gauche : vase, plaques de rive, joncs en trois bouquets (pas en ligne)
+B+=[['ln','h',[0,1,2,3,4,5],7.2,2.6,7.6,20.6,3.2,{'flat':1,'s':.9,'j':.5}],
+    ['cl','c',[0,1,2,3,4,5],6.8,4,1.6,4,{'s':.9}],['cl','c',[0,1,2,9,10,11],7.4,12.4,1.4,3,{'s':.9}],['cl','c',[3,4,5,9],6.8,19,1.6,4,{'s':.9}],
+    ['cl','c',[6,7,8],8.4,8,1.4,2,{'flat':1,'s':.9}],['cl','c',[6,7,8],8.6,16,1.4,2,{'flat':1,'s':.9}],
+    ['cl','t',[3,4,5],3,9,2.6,4,{'flat':1,'s':.9}],['cl','e',[0,1,2,3,4,5],3,9.6,3,6,{'flat':1,'s':.75}],['cl','e',[3,4,9,10],3,18.4,2.4,4,{'flat':1,'s':.75}],
+    ['p','d',0,3.4,5.4,{'s':.95}],['p','d',3,3,14.4,{'s':.9}],['p','g',7,2.2,20.4]]
+# l'archipel des Spongieuses : des vieux îlots près de la rive aux jeunes vers le large
+for (cx,cy,t,st,sd) in [(11,6.6,3,[5,4],1),(11.6,15.4,3,[5,3],2),(15.4,10.8,2,[4,3],3),(18.6,7,2,[3],4),(19.2,14.6,2,[3,2],5),(22.4,10.6,1,[2],6),(23.4,5.2,1,[1],7),(24.2,14.4,1,[1],8)]:
+    b,pl=ilot(cx,cy,t,sd,st);B+=b;PL+=pl
+# lentilles amassées à l'abri des îlots, nénuphars dans l'anse calme du sud
+B+=[['cl','t',[6,7,8],13.4,8.8,1.4,2,{'flat':1,'s':.8}],['cl','t',[6,7,8],15.4,13.4,1.2,2,{'flat':1,'s':.8}],['cl','t',[6,7,8],20.6,9,1.2,1,{'flat':1,'s':.75}],
+    ['cl','p',[9,10,11],13.6,9,1.8,4,{'flat':1}],['cl','p',[9,10,11],16,13.6,1.6,3,{'flat':1}],['cl','p',[9,10,11],20.8,11.8,1.4,2,{'flat':1}],
+    ['cl','p',[3,4,5],16.6,19.4,2,4,{'flat':1}],['p','d',5,14.4,18.6,{'flat':1,'s':.9}]]
+# vase noire du nord-est : la Respirante dans ses joncs
+B+=[['cl','h',[9,10,11],29.2,4.4,3,3,{'flat':1,'s':.8}],['cl','c',[0,1,2,9,10,11],29.2,4.4,4.4,6,{'r0':3.2,'s':.85}],['p','d',4,26.2,2,{'s':.9}],['cl','e',[0,2,10],29.2,4.8,3.6,3,{'r0':2.6,'flat':1,'s':.75}]]
+# butte de tourbe du sud-est : la Tourbière
+B+=[['cl','h',[6,7,8],27.6,18,3.2,4,{'flat':1,'s':.8}],['cl','t',[0,1,2],27.6,18.4,2.6,3,{'flat':1,'s':.8}],['cl','c',[3,4,5],27.6,18,4.4,5,{'r0':3.3,'s':.85}],
+    ['cl','e',[9,10,11],27.6,18,3.6,3,{'r0':2.4,'flat':1,'s':.75}],['p','d',2,31.4,20.4,{'s':.9}]]
+PL+=[['vanniere',9,10.6,5],['vanniere',17.2,12.6,4],['respirante',29.4,3.9,5],['respirante',27.8,5.4,4],['tourbiere',27.2,17.6,5],['tourbiere',29.2,18.8,4],['tourbiere',25.8,19.2,3]]
 marais=L('marais','Le Marais',W,H,'c-eau-libre',
- "Le Marais est d'abord de l'eau. Sur la rive gauche, une vase brune où l'on avance d'un pas, bordée de joncs. Au milieu, la Spongieuse fait des îlots qui tiennent tant qu'elle vit, et les lentilles dérivent entre eux ; la Vannière tend sa nasse entre îlot et rive. Au nord-est, la vase noire où perce la Respirante ; au sud-est, la butte de tourbe de la Tourbière.",
- P,B,
- [['spongieuse',15.4,9.2,5],['spongieuse',20.4,13,4],['spongieuse',13,14.6,4],['spongieuse',11,5.8,3],['vanniere',9.6,9.8,5],['vanniere',18,15.6,4],['respirante',29.2,4,5],['respirante',27.4,5.6,4],['tourbiere',26,17.6,5],['tourbiere',28,18.8,4],['tourbiere',24.6,19.4,3]],
- ['spongieuse','tourbiere','respirante','vanniere'])
+ "Le Marais est d'abord de l'eau. La Spongieuse y fabrique ses îlots : les plus vieux, près de la rive gauche, sont couverts de tourbe et d'herbes ; la colonie s'avance vers le large en îlots de plus en plus jeunes. Entre eux, l'eau reste libre et les lentilles s'amassent à l'abri. La Vannière tend sa nasse dans les chenaux. Au nord-est, la vase noire de la Respirante ; au sud-est, la butte de la Tourbière.",
+ P,B,PL,['spongieuse','tourbiere','respirante','vanniere'])
 
 # ---------------- TÉNÈBRES ----------------
+# Logique en bandes, du nord au sud : la falaise (mur, grotte, fissure qui suinte) ; à son pied, la bande
+# d'éboulis ; puis le noir, presque vide, que seules deux lumières trouent (le puits à droite, la clairière
+# des Lanternes à gauche) ; enfin la lisière par où la prairie revient. Chaque plante vit là où est sa lumière :
+# l'Héliante dans le puits, les Lanternes dans la clairière, la Tisseuse entre les deux (le crépuscule),
+# la Clavaire et la Perlière dans le noir humide, près de l'eau de la fissure.
 W,H=34,22
-P=[['c-sol-de-grotte',6,4.8,3.2],['c-sol-de-grotte',17,4.8,3.4],['c-sol-de-grotte',28,4.8,3.2],['b-sol-de-clairiere',9.4,12.6,3.6],['d-sol-du-puits',24,11.2,2.2],['e-roche-sombre',30.6,15.6,3],['e-roche-sombre',2.6,15,2.4]]
+P=[['c-sol-de-grotte',8,5,3.4],['c-sol-de-grotte',20,5,3.6],['c-sol-de-grotte',30,5,3],['b-sol-de-clairiere',8.6,12.4,3.4],['d-sol-du-puits',24.6,11.4,2.2]]
 B=[
- # traces du sol noir
- ['p','h',0,13.6,8.6,{'flat':1,'s':.8}],['p','h',1,19,15.4,{'flat':1,'s':.8}],['p','h',2,30,12.6,{'flat':1,'s':.7}],['p','h',4,6,6.2,{'flat':1,'s':.8}],['p','h',5,21,6.2,{'flat':1,'s':.8}],['p','h',7,17,10,{'flat':1,'s':.8}],['p','h',8,4.6,11.6,{'flat':1,'s':.7}],['p','h',9,27.6,8.6,{'flat':1,'s':.7}],['p','h',10,12,5.6,{'flat':1,'s':.7}],
- # lisière avec la prairie, en bas : la vie revient par le sud
- ['ln','f',[0,1,2],1,21.4,33,21.4,2.6,{'flat':1,'j':.5}],['ln','f',[3,4,5],2,20.2,32,20.2,3.2,{'flat':1,'j':.6}],['ln','f',[6,7,8],3,18.9,31,18.9,4.4,{'flat':1,'j':.8}],
- # le mur du fond : modules gris, entrée de grotte, fissure qui suinte, éperon dans la trouée
- ['ln','k',[0,1],3.4,3.8,11.6,3.8,3.4,{'j':.12}],['p','k',6,14.2,4,{'s':.95}],['ln','k',[0,1],17.6,3.8,23,3.8,3.4,{'j':.12}],['p','d',3,26,4.7,{'s':1.5}],['p','d',5,26.6,6.4,{'flat':1,'s':1.2}],['ln','k',[0,1],29.4,3.8,32,3.8,3.4,{'j':.1}],
- ['p','k',2,1.4,4.4,{'s':.9}],['p','k',2,33,4.6,{'s':.85}],['p','d',0,4.4,5.8,{'s':1.5}],
- ['p','k',4,1.2,9.4,{'s':.85}],['p','k',5,32.6,9.6,{'s':.85}],['p','k',4,33,14.2,{'s':.8}],['p','k',3,32.8,18,{'s':.7}],['p','k',5,1.4,17.2,{'s':.8}],['p','k',3,16,5,{'s':.8}],
- ['lit','v',0,1,10.6,4.9,'#b27bff',{'r':1.8}],['lit','v',2,3,21.4,4.9,'#b27bff',{'r':1.8}],['lit','v',4,5,1.6,12.4,'#b27bff',{'r':1.8}],
- # éboulis et roches au pied du mur
- ['cl','c',[0,1,2,3,4],17,6.2,13,8,{'s':.9}],['cl','c',[3,4],9,7.2,4,3,{'flat':1,'s':.9}],
- # la clairière des Lanternes, à gauche : racines, mousses, herbes étiolées
- ['cl','r',[1,2,3],9.4,12.6,4.4,6,{'r0':3.2,'flat':1}],['cl','c',[5,6,7,8],9.4,12.6,5.6,5,{'r0':3.4,'flat':1,'s':.9}],
- ['cl','e',[3,4,5],9.4,12.6,4.4,4,{'r0':1.6,'flat':1,'s':.8}],['cl','e',[0,1,2,6,7,8],9.4,12.6,5,9,{'r0':2,'s':.6}],
- ['p','d',2,3.4,12.6,{'s':1.3}],
- # le puits de lumière, à droite : un rond de jour, nu, bordé de fougères
- ['cl','e',[3,4,5],24,11.2,2.8,2,{'r0':2.2,'flat':1,'s':.7}],['cl','e',[6,7,8],24,11.2,3.6,4,{'r0':2.8,'s':.6}],
- ['p','d',4,29.6,11.2,{'s':1.3}],['cl','c',[0,1,2],30.4,15.6,2.4,3,{'s':.9}],
- # la flaque du centre-bas
- ['p','d',1,19.6,16.4,{'flat':1,'s':1.3}],['cl','e',[0,1,7],19.6,16.2,3,3,{'r0':2,'s':.6}],
- ['cl','c',[6,7,8],15,15,4,3,{'flat':1,'s':.9}],['cl','e',[0,2,6,8],4.4,17.4,2,3,{'s':.6}],
+ # 1. la falaise
+ ['p','k',2,1.4,4.4,{'s':.9}],['ln','k',[0,1],4.4,3.8,11.6,3.8,3.5,{'j':.08}],['p','k',6,15,4,{'s':.95}],['ln','k',[0,1],18.4,3.8,22,3.8,3.5,{'j':.08}],
+ ['p','d',3,25.4,4.7,{'s':1.5}],['ln','k',[0,1],28.6,3.8,32,3.8,3.4,{'j':.08}],['p','k',2,33,4.6,{'s':.85}],
+ # 2. au pied : éboulis, et l'eau de la fissure qui fait vivre mousses et fougères
+ ['p','k',5,7.4,5.8,{'s':.8}],['p','k',5,20.2,5.8,{'s':.75}],['cl','c',[3,4],12,6,3,3,{'flat':1,'s':.9}],['cl','c',[0,1,2],18,6.4,3,3,{'s':.85}],['cl','c',[0,2],30,6.4,2,2,{'s':.8}],
+ ['p','d',5,26,6.4,{'flat':1,'s':1.2}],['cl','e',[3,4,5],26,7,2.4,3,{'flat':1,'s':.75}],['cl','e',[6,7,8],26,7.2,2.8,3,{'r0':1.4,'s':.6}],
+ ['p','d',0,3.2,6,{'s':1.4}],
+ # 3. la clairière des Lanternes (gauche) : les racines du pied de falaise y descendent vers la lumière
+ ['cl','r',[1,2,3],6.4,9.4,2.6,3,{'flat':1}],['cl','c',[6,7,8],8.6,12.4,3.8,4,{'r0':2.4,'flat':1,'s':.9}],
+ ['cl','e',[3,4,5],8.6,12.4,3.4,3,{'r0':1.8,'flat':1,'s':.75}],['cl','e',[0,1,2],8.6,12.4,3.8,5,{'r0':2.4,'s':.6}],
+ # 4. le puits (droite) : un rond nu, une couronne de fougères au bord du jour
+ ['cl','e',[6,7,8],24.6,11.4,3.4,5,{'r0':2.6,'s':.6}],['cl','e',[3,5],24.6,11.4,3,2,{'r0':2.5,'flat':1,'s':.7}],
+ # 5. la flaque du noir, où vivent Clavaires et Perlières
+ ['p','d',1,17,14.4,{'flat':1,'s':1.2}],['cl','e',[3,4],17,14.6,2.4,2,{'r0':1.7,'flat':1,'s':.7}],
+ # 6. la lisière : la prairie revient par le sud
+ ['ln','f',[0,1,2],1,21.4,33,21.4,2.6,{'flat':1,'j':.5}],['ln','f',[3,4,5],2,20.2,32,20.2,3.4,{'flat':1,'j':.6}],['ln','f',[6,7,8],4,18.9,30,18.9,5,{'flat':1,'j':.9}],
+ ['cl','e',[0,1,2],8,18,3,3,{'s':.6}],['cl','e',[0,2],26,18,3,3,{'s':.6}],
 ]
 tenebres=L('tenebres','Les Ténèbres',W,H,'a-sol-noir-humide',
- "Au pied de la falaise du massif, le noir. Le mur du fond s'ouvre sur une grotte ; plus loin, une fissure suinte dans sa flaque. À droite, un puits de lumière : un rond de jour net et froid, où l'Héliante se dresse. À gauche, la clairière que les Lanternes vivantes éclairent au crépuscule. En bas, la prairie revient par la lisière. Les veines de la roche s'allument quand on les touche.",
+ "Le lieu se lit du nord au sud. La falaise du massif ferme le fond ; elle s'ouvre sur une grotte, et une fissure y suinte dans sa flaque. À son pied, les éboulis. Puis le noir, presque vide, que deux lumières trouent : le puits à droite, un rond de jour froid où se dresse l'Héliante ; la clairière à gauche, que les Lanternes vivantes éclairent au crépuscule. La Tisseuse vit entre les deux, la Clavaire et la Perlière dans le noir humide. Au sud, la prairie revient par la lisière.",
  P,B,
- [['heliante',23.4,11,5],['heliante',24.8,11.8,4],['lanterne',8.6,12.2,5],['lanterne',10.8,13.8,4],['lanterne',7,14.2,3],['tisseuse',12.4,10.8,5],['tisseuse',6.4,10.6,3],['clavaire',5.6,16.2,5],['clavaire',14.4,16.4,4],['perliere',28.4,15,5],['perliere',18,17.6,4],['perliere',21.6,8.6,3]],
- ['perliere','clavaire','tisseuse','heliante','lanterne'],amb=.58,lights=[[24,11.2,2.7,1]])
+ [['heliante',24.2,11.2,5],['heliante',25.4,12,3],['lanterne',8,12,5],['lanterne',10,13.4,4],['lanterne',7,14,3],['tisseuse',15.6,11.2,5],['tisseuse',19.4,10.2,3],['clavaire',16,14.6,5],['clavaire',18.4,15.2,3],['perliere',26.6,7.6,4],['perliere',14.4,6.8,3]],
+ ['perliere','clavaire','tisseuse','heliante','lanterne'],amb=.58,lights=[[24.6,11.4,2.7,1]])
 
 print(',\n'.join(J(x) for x in (prairie,tenebres,marais))+',')
