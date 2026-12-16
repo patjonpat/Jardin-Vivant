@@ -1,0 +1,12 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push('ERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:8765/index.html#prairie');await p.waitForTimeout(2500);
+await p.click('#pal button:has-text("Faire naître")');
+await p.mouse.move(300,650);await p.mouse.down();for(let i=0;i<40;i++){await p.mouse.move(300+i*12,650-Math.sin(i/5)*60,{steps:2})}await p.mouse.up();
+await p.click('#pal button:has-text("Givrine")');for(const [x,y] of [[1000,420],[1060,450],[1120,400]])await p.mouse.click(x,y);
+await p.waitForTimeout(6000);await p.screenshot({path:'/tmp/v/play1.jpg',quality:80});
+await p.click('#pal button:has-text("Regarder")');await p.mouse.click(1000,390);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/v/play2.jpg',quality:80});
+const ph=await b.newPage({...devices['iPhone 13']});ph.on('pageerror',e=>errs.push('PH '+e.message));
+await ph.goto('http://localhost:8765/index.html#chaud');await ph.waitForTimeout(3000);await ph.screenshot({path:'/tmp/v/phone.jpg',quality:80});
+console.log(errs.join('\n'));await b.close()})();
